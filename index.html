@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caderno de canto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Noto+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#EDF0EA; --folla:#F8FAF5; --tinta:#17273A; --tinta2:#51606F;
+  --veludo:#7A1F2B; --latón:#A07C2C; --liña:#C9D0C6; --feito:#2F6B55; --marca:#FFF1B8;
+  --sans:"Atkinson Hyperlegible",Verdana,"Segoe UI",sans-serif;
+  --ipa:"Noto Sans","Charis SIL","Doulos SIL","Segoe UI","DejaVu Sans","Lucida Sans Unicode",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --papel:#101B27; --folla:#172533; --tinta:#E8ECE4; --tinta2:#9DAAB5;
+    --veludo:#E08A95; --latón:#D2AF5E; --liña:#2C3C4C; --feito:#7CC3A6; --marca:#4A4320;
+  }
+}
+:root[data-theme="dark"]{
+  --papel:#101B27; --folla:#172533; --tinta:#E8ECE4; --tinta2:#9DAAB5;
+  --veludo:#E08A95; --latón:#D2AF5E; --liña:#2C3C4C; --feito:#7CC3A6; --marca:#4A4320;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--sans);font-size:1rem;line-height:1.5}
+#app{max-width:48rem;margin:0 auto;padding:1.25rem 1.1rem 4rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--latón);outline-offset:2px}
+a{color:var(--veludo)}
+h1,h2,h3{font-weight:700;line-height:1.2}
+h3{font-size:1.15rem;margin:1.5rem 0 .6rem}
+.axuda{color:var(--tinta2);font-size:.9rem}
+.aviso{color:var(--veludo);font-size:.9rem;margin:.4rem 0 0}
+.fila{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+.portada{border-bottom:3px double var(--tinta);padding:1rem 0 .9rem;margin-bottom:1.3rem}
+.portada h1{font-size:clamp(1.8rem,7vw,2.4rem);margin:0}
+.portada h1 em{font-style:normal;font-weight:400;display:block;font-size:.55em;margin-top:.2rem;color:var(--veludo)}
+.portada p{margin:.6rem 0 0;color:var(--tinta2)}
+.nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 0}
+
+.btn{background:var(--tinta);color:var(--papel);border:0;border-radius:3px;padding:.6rem .95rem;font-weight:700}
+.btn.sec{background:none;color:var(--tinta);border:1.5px solid var(--tinta)}
+.btn.lig{background:none;color:var(--veludo);border:0;padding:.5rem 0;font-weight:400;text-decoration:underline}
+.btn.perigo{background:var(--veludo);color:var(--papel)}
+.btn.peq{padding:.4rem .7rem;font-size:.9rem}
+.x{background:none;border:0;color:var(--tinta2);padding:.2rem .4rem;text-decoration:underline;font-size:.85rem;flex:none}
+.volver{background:none;border:0;padding:.4rem 0;color:var(--tinta2);text-decoration:underline}
+
+.materia{margin:0 0 2rem}
+.materia h2{font-size:1.3rem;margin:0 0 .5rem;color:var(--veludo)}
+.obras{list-style:none;margin:0;padding:0;border-top:1px solid var(--liña)}
+.obras li{border-bottom:1px solid var(--liña)}
+.obra{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;background:none;border:0;padding:.7rem .1rem}
+.obra:hover{background:var(--folla)}
+.obra .num{flex:none;min-width:2.2rem;text-align:center;font-weight:700;color:var(--latón);font-size:.9rem;border:1.5px solid var(--latón);border-radius:3px;padding:.15rem .3rem}
+.obra .t{flex:1;min-width:0}
+.obra .t b{display:block;font-weight:700}
+.obra .t span{color:var(--tinta2);font-size:.9rem}
+.obra.durme{opacity:.5}
+.baleiro{color:var(--tinta2);padding:.7rem 0;margin:0;border-top:1px solid var(--liña);border-bottom:1px solid var(--liña)}
+.notas{display:flex;gap:3px;flex:none}
+.notas i{width:11px;height:8px;border-radius:50%;border:1.5px solid var(--tinta2);transform:rotate(-20deg)}
+.notas i.f{background:var(--feito);border-color:var(--feito)}
+.busca{display:block;width:100%;background:var(--folla);border:1.5px solid var(--tinta);border-radius:3px;padding:.65rem .7rem;font-size:1rem;margin:0 0 .8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .8rem}
+.chip{background:none;border:1.5px solid var(--tinta);border-radius:999px;padding:.4rem .8rem;font-size:.95rem}
+.chip[aria-pressed="true"]{background:var(--tinta);color:var(--papel);font-weight:700}
+.chip small{opacity:.75;margin-left:.3rem}
+.sub{font-weight:700;margin:1.1rem 0 .2rem;color:var(--veludo)}
+.filtro{display:flex;gap:.5rem;align-items:center;font-size:.95rem;color:var(--tinta2);margin:0 0 .6rem}
+
+/* Sesións */
+.ses{background:var(--folla);border-left:3px solid var(--veludo);padding:.8rem 1rem;margin:0 0 .8rem}
+.ses.hoxe{border-left-color:var(--latón)}
+.ses h3{margin:0 0 .2rem;font-size:1.05rem}
+.ses .cando{color:var(--tinta2);font-size:.9rem;margin:0 0 .3rem}
+.bloque{display:flex;gap:.6rem;align-items:center;padding:.25rem 0}
+.bloque .obra{padding:.2rem 0;flex:1;min-width:0}
+.bloque .ok{flex:none;color:var(--feito);font-weight:700;font-size:.9rem}
+.escolla{border-top:1px solid var(--liña);margin-top:1rem}
+.escolla .obra{padding:.55rem .1rem}
+.esc-min{width:4.2rem;background:var(--papel);border:1px solid var(--liña);border-radius:3px;padding:.4rem .3rem;text-align:center}
+
+/* Ficha de obra */
+.cab h1{font-size:clamp(1.4rem,6vw,2rem);margin:.4rem 0 .3rem}
+.cab h1 small{display:inline-block;color:var(--latón);font-size:.65em;border:1.5px solid var(--latón);border-radius:3px;padding:.05rem .35rem;margin-right:.4rem;vertical-align:middle}
+.cab p{margin:0;color:var(--tinta2)}
+.pestanas{display:flex;gap:1rem;border-bottom:1px solid var(--tinta);margin:1.2rem 0 1.2rem;overflow-x:auto}
+.pestanas button{background:none;border:0;padding:.55rem 0;color:var(--tinta2);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.pestanas button[aria-selected="true"]{color:var(--tinta);font-weight:700;border-bottom-color:var(--veludo)}
+.seg{display:inline-flex;border:1.5px solid var(--tinta);border-radius:3px;overflow:hidden}
+.seg button{background:none;border:0;padding:.4rem .7rem;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.controis{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin-bottom:1.2rem;align-items:center}
+.controis label{font-size:.9rem;color:var(--tinta2);display:flex;gap:.4rem;align-items:center}
+.texto{background:var(--folla);border-left:3px solid var(--latón);padding:1rem 1rem 1rem 1.2rem}
+.verso{padding:.4rem 0;cursor:default}
+.verso.toc{cursor:pointer}
+.verso .o{font-size:1.2rem;line-height:1.45}
+.verso .p{font-family:var(--ipa);font-size:1rem;color:var(--veludo);line-height:1.5}
+.verso .tr{font-size:1rem;color:var(--tinta2)}
+.verso.oculto .o{background:var(--liña);color:transparent;border-radius:2px;user-select:none}
+.estrofa{height:1rem}
+label.campo{display:block;margin:0 0 1rem;font-size:.9rem;color:var(--tinta2)}
+label.campo input,label.campo select,label.campo textarea{display:block;width:100%;margin-top:.25rem;background:var(--folla);border:1px solid var(--liña);border-radius:3px;padding:.55rem .6rem;color:var(--tinta);font-size:1rem}
+textarea{min-height:9rem;resize:vertical;line-height:1.45}
+textarea[data-campo="pronuncia"]{font-family:var(--ipa)}
+.dous{display:grid;gap:0 1rem}
+@media(min-width:36rem){.dous{grid-template-columns:1fr 1fr}}
+.lista{list-style:none;padding:0;margin:0 0 1.2rem}
+.lista li{display:flex;gap:.7rem;align-items:flex-start;padding:.65rem 0;border-bottom:1px solid var(--liña)}
+.lista li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.lista small{color:var(--tinta2);display:block}
+.fases{list-style:none;padding:0;margin:0 0 1.4rem}
+.fases label{display:flex;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--liña)}
+.fases input{width:1.15rem;height:1.15rem;accent-color:var(--feito)}
+details{border-top:1px solid var(--liña);padding-top:.8rem;margin-top:1.2rem}
+details.pe{border-top:3px double var(--tinta);margin-top:2.5rem;padding-top:1rem}
+summary{cursor:pointer;font-weight:700}
+.ctx{background:var(--folla);padding:.9rem 1rem;border-left:3px solid var(--tinta2);margin:0 0 1rem;white-space:pre-wrap}
+.subir{display:inline-block;cursor:pointer}
+.subir input{position:absolute;opacity:0;width:1px;height:1px}
+.hclase{display:flex;gap:.6rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--liña)}
+.hclase div{flex:1;min-width:0}
+.hclase small{display:block;color:var(--tinta2)}
+.hclase input{width:7rem;background:var(--folla);border:1px solid var(--liña);border-radius:3px;padding:.4rem;color:var(--tinta)}
+
+/* Revisión */
+.revbox{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -1.1rem;padding:0 1.1rem}
+table.rev{border-collapse:collapse;min-width:100%;font-size:.9rem}
+.rev th,.rev td{border-bottom:1px solid var(--liña);padding:.45rem .35rem;text-align:center;white-space:nowrap}
+.rev th{font-weight:700;color:var(--tinta2);font-size:.8rem;vertical-align:bottom}
+.rev th:first-child,.rev td:first-child{text-align:left;position:sticky;left:0;background:var(--papel);min-width:11rem;max-width:14rem;white-space:normal;z-index:1;box-shadow:2px 0 0 var(--liña)}
+.rev tr.g td{background:var(--folla);font-weight:700}
+.rev tr.g td:first-child{background:var(--folla)}
+.rev tr.g button{background:none;border:0;padding:0;text-align:left;font-weight:700;width:100%}
+.rev tr.g button::before{content:"▸ ";color:var(--latón)}
+.rev tr.g.ab button::before{content:"▾ "}
+.rev td input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--feito);margin:0}
+.rev td input[type=text]{width:9rem;background:var(--folla);border:1px solid var(--liña);border-radius:3px;padding:.3rem .4rem;color:var(--tinta)}
+.rev .numc{color:var(--latón);font-weight:700;margin-right:.3rem}
+.barra{height:6px;background:var(--liña);border-radius:3px;overflow:hidden;margin:.3rem 0 0}
+.barra i{display:block;height:100%;background:var(--feito)}
+
+/* Karaoke */
+.ytbox{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:3px;overflow:hidden;margin:0 0 .6rem}
+.ytbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reloxo{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;background:var(--folla);padding:.6rem .8rem;margin:0 0 .8rem}
+.reloxo output{font-weight:700;font-size:1.4rem;min-width:4.5rem;font-variant-numeric:tabular-nums}
+.kl{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem .5rem;border-radius:3px;cursor:pointer;transition:background .15s}
+.kl .tm{flex:none;width:3.4rem;font-size:.8rem;color:var(--tinta2);font-variant-numeric:tabular-nums;padding-top:.25rem}
+.kl .tx{flex:1;min-width:0}
+.kl .o{font-size:1.15rem;line-height:1.4;color:var(--tinta2)}
+.kl .tr{font-size:.9rem;color:var(--tinta2);opacity:.8}
+.kl.on{background:var(--marca)}
+.kl.on .o{color:var(--tinta);font-weight:700}
+.kl.pasado .o{color:var(--tinta)}
+.kl .sb{flex:none;display:flex;gap:.2rem}
+.kl .sb button{border:1px solid var(--liña);background:var(--papel);border-radius:3px;padding:.2rem .4rem;font-size:.8rem}
+.kl.sen .tm{color:var(--liña)}
+.marcador{position:sticky;bottom:calc(.6rem + env(safe-area-inset-bottom,0px));display:flex;gap:.5rem;margin:.8rem 0 0;z-index:3}
+.marcador .btn{flex:1;padding:.9rem;font-size:1.05rem}
+
+/* Ton e pulso */
+.teclado{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.1rem,1fr));gap:.35rem;margin:0 0 1.5rem}
+.teclado button{border:1.5px solid var(--tinta);background:var(--folla);border-radius:3px;padding:.7rem 0;font-size:.9rem}
+.teclado button.n{background:var(--tinta);color:var(--papel)}
+.teclado button:active{background:var(--latón);color:var(--tinta)}
+.pulso{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.pulso input[type=range]{flex:1;min-width:9rem;accent-color:var(--veludo)}
+.pulso output{font-weight:700;font-size:2rem;min-width:4.5rem}
+.luz{width:1rem;height:1rem;border-radius:50%;border:1.5px solid var(--tinta2)}
+.luz.on{background:var(--veludo);border-color:var(--veludo)}
+
+/* Pianiño */
+.piano{position:relative;width:100%;margin:0 0 1.5rem;user-select:none}
+.piano button{position:absolute;top:0;border:1px solid var(--tinta);padding:0;border-radius:0 0 4px 4px}
+.piano .tb{height:100%;background:#fdfdf8;color:#333;display:flex;align-items:flex-end;justify-content:center;font-size:.7rem;padding-bottom:.3rem}
+.piano .tn{height:60%;background:#1a1a1a;border-color:#000;z-index:2}
+.piano .tb:active{background:var(--latón)}
+.piano .tn:active{background:#555}
+/* Anotacións */
+.pax{position:relative;margin:0 auto .6rem;width:fit-content;max-width:100%}
+.pax canvas.an{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
+#visor.anot .pax canvas.an{touch-action:none;cursor:crosshair}
+#visorBarra button.on{background:var(--veludo);color:var(--papel);border-color:var(--veludo)}
+#visorBarra .sw{width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--tinta);padding:0;min-width:0}
+/* Karaoke grande */
+#kgrande{position:fixed;inset:0;background:var(--papel);z-index:9;display:none;flex-direction:column;justify-content:center;padding:calc(1rem + env(safe-area-inset-top,0px)) 1.2rem calc(1rem + env(safe-area-inset-bottom,0px));text-align:center}
+#kgrande.on{display:flex}
+#kgrande .ant,#kgrande .seg2{color:var(--tinta2);font-size:clamp(1.1rem,4.5vw,2rem);line-height:1.25;opacity:.7}
+#kgrande .act{font-size:clamp(2rem,9vw,4.5rem);line-height:1.15;font-weight:700;margin:.6em 0}
+#kgrande .em{font-size:clamp(2.5rem,12vw,6rem);line-height:1.1}
+#kgrande .tr2{color:var(--tinta2);font-size:clamp(1rem,4vw,1.6rem);margin-top:.4em}
+#kgrande .pecha{position:absolute;top:calc(.6rem + env(safe-area-inset-top,0px));right:.8rem;background:none;border:1.5px solid var(--tinta);border-radius:3px;padding:.4rem .7rem}
+.kl{padding:.3rem .4rem}
+.kl .o{font-size:1.35rem;line-height:1.3}
+.kl .tr{font-size:.85rem;line-height:1.2}
+.verso .em{font-size:1.8rem;line-height:1.3}
+/* Tarxetas */
+.tarx{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.7rem;margin:0 0 1rem}
+.tarx button{background:var(--folla);border:1px solid var(--liña);border-radius:6px;padding:.7rem .6rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.tarx button[aria-pressed="true"]{border-color:var(--veludo);box-shadow:0 0 0 2px var(--veludo)}
+.mono{width:4.2rem;height:4.2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem;color:#fff;overflow:hidden;flex:none}
+.mono img{width:100%;height:100%;object-fit:cover}
+.mono.ilus{background:var(--folla)!important;border:1px solid var(--liña)}
+.mono.ilus img{object-fit:contain;padding:.15rem}
+.tarx b{font-size:.9rem;line-height:1.2}
+.tarx small{color:var(--tinta2)}
+.cabgrupo{display:flex;gap:.8rem;align-items:center;margin:0 0 .6rem}
+.cabgrupo .mono{width:3.2rem;height:3.2rem;font-size:1rem}
+/* Cronómetro e visor */
+#crono{position:fixed;left:0;right:0;bottom:0;background:var(--tinta);color:var(--papel);padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));display:none;gap:.8rem;align-items:center;flex-wrap:wrap;z-index:11}
+#crono.on{display:flex}
+#crono b{font-size:1.6rem;min-width:4.2rem;font-variant-numeric:tabular-nums}
+#crono span{flex:1;min-width:8rem;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#crono button{background:var(--papel);color:var(--tinta);border:0;border-radius:3px;padding:.5rem .7rem;font-weight:700}
+#crono button.c{background:none;color:var(--papel);text-decoration:underline;font-weight:400}
+body.concrono #app{padding-bottom:8rem}
+#visor{position:fixed;inset:0;background:var(--papel);z-index:10;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#visor.on{display:flex}
+#visorBarra{display:flex;gap:.5rem;align-items:center;padding:.5rem .7rem;border-bottom:1px solid var(--tinta);flex:none}
+#visorBarra span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#visorBarra button{background:none;border:1.5px solid var(--tinta);border-radius:3px;padding:.4rem .7rem;font-weight:700;min-width:2.6rem}
+#paxinas{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:.5rem .5rem 6rem;background:var(--liña)}
+#paxinas canvas{display:block;margin:0 auto .6rem;background:#fff;max-width:none}
+#paxinas p{background:var(--folla);padding:1rem;margin:1rem}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="visor" role="dialog" aria-label="Partitura"><div id="visorBarra"><span id="visorTit"></span><button data-act="zoom-menos" aria-label="Reducir">−</button><button data-act="zoom-mais" aria-label="Ampliar">+</button><select id="selCapa" aria-label="Capa de anotacións" style="max-width:8rem;background:var(--folla);border:1px solid var(--tinta);border-radius:3px;padding:.35rem"></select><button data-act="capa-nova" aria-label="Nova capa">+</button><button data-act="capa-ver" id="btnCapaVer" aria-label="Ver ou ocultar capa">👁</button><button data-act="anot-tog" id="btnAnot">Anotar</button><button class="sw" data-act="anot-cor" id="swAnot" aria-label="Cor" style="background:#c0392b"></button><button data-act="anot-undo" aria-label="Desfacer">↶</button><button data-act="anot-clear">Limpar</button><button data-act="visor-pecha">Pechar</button></div><div id="paxinas"></div></div>
+<div id="kgrande" role="dialog" aria-label="Karaoke a pantalla completa"><button class="pecha" data-act="kg-pecha">Pechar</button><div class="ant" id="kgA"></div><div class="em" id="kgE"></div><div class="act" id="kgB"></div><div class="tr2" id="kgT"></div><div class="seg2" id="kgC"></div></div>
+<div id="crono" role="timer"><b id="crT"></b><span id="crN"></span><button data-act="crono-fin">Rematar e anotar</button><button class="c" data-act="crono-non">Cancelar</button></div>
+<script>
+(function(){
+"use strict";
+var CLAVE="caderno-canto-v1";
+var MATERIAS=[
+ ["hist","Interpretacións históricas"],["camara","Música de cámara"],["escea","Escena lírica"],
+ ["opera","Ópera"],["zarzuela","Zarzuela"],["sxx","Séculos XX–XXI"],["concert","Concertación"]];
+var FASES=[["lect","Lectura feita (notas e ritmo lidos de principio a fin)"],["trad","Tradución entendida palabra por palabra"],["pron","Pronuncia traballada"],
+ ["solf","Ritmo e notas seguros"],["mem","Memorizado"],["pian","Traballado con pianista"],["escena","Listo para escena ou audición"]];
+var CURTAS={lect:"Lect.",trad:"Trad.",pron:"Pron.",solf:"Notas",mem:"Mem.",pian:"Pian.",escena:"Escena"};
+/* Número de movemento e orde dentro da obra */
+var NUMS={"Thus saith the Lord":["5",5],"But who may abide":["6a",6],"For behold, darkness shall cover the earth":["9",9],
+ "The people that walked in darkness":["10",10],"Thou art gone up on high":["32a",32],"Why do the nations so furiously rage together?":["36",36],"Behold, I tell you a mystery":["42",42],"The trumpet shall sound":["43",43],
+ "Aspettare e non venire":["1",1],"Sempre in contrasti":["2",2],"Lo conosco a quegli occhietti":["4",4],"Son imbrogliato io già":["6",6],"Per te ho io nel core – Contento tu sarai":["7",7],"Dúo final":["7",7],
+ "Bonita rama de sauce":["1",1],"El sampedrino":["2",2],"Los desencuentros":["3",3],"Quisiera ser por un rato":["4",4],"Vidala del secadal":["5",5],"Pampamapa":["6",6],
+ "Abismo de sed":["7",7],"Pampa sola":["8",8],"El forastero":["9",9],"La siempre viva":["10",10],"Hermano":["11",11],"Mi viña de Chapanay":["12",12],
+ "Or dove fuggo io mai? – Ah! per sempre io ti perdei":["I.1",1],"Votre toast":["II.14",1],"Bella siccome un angelo":["I.1",1],"Voilà donc la terrible cité":["I.2",1],"Largo al factotum":["I.2",1],
+ "Aquí neste sitio, sitio":["II",1],"Romanza de Xosé":["III",1],"Pronta io son":["I.2",2],"So muss allein ich bleiben":["I.4",1]};
+/* Contexto das obras. Texto editable dende a app: o que cambies gárdase en datos.ctx */
+var CTX={
+"O Mesías":{obra:`Oratorio en tres partes (HWV 56). Händel compúxoo en 24 días, entre agosto e setembro de 1741, sobre un libreto que Charles Jennens montou enteiramente con textos bíblicos (Biblia do rei Xacobe e Salterio anglicano). Estreouse en Dublín o 13 de abril de 1742 e desde 1750 Händel dirixiuno cada ano a beneficio do Foundling Hospital de Londres. Non é unha obra narrativa nin ten personaxes: é unha meditación sobre a Redención, da profecía á vida eterna. A voz de baixo recibe os textos de máis autoridade: o Señor dos exércitos, o profeta Isaías, o Salmo 2 e san Paulo.`,
+actos:`Parte I, Profecía e Nacemento: consolo e anuncio (Comfort ye), o Deus que vén xulgar e purificar (Thus saith the Lord, But who may abide), a virxe que concibirá, o pobo que pasa da escuridade á luz (For behold, The people that walked), o neno que nace (For unto us) e os pastores e anxos de Belén.
+Parte II, Paixón, Resurrección e difusión do Evanxeo: o Cordeiro (Behold the Lamb), o desprezado (He was despised), a Paixón, a Ascensión, a Ascensión con dons para os homes (Thou art gone up on high), os apóstolos que espallan a palabra e a rebelión inútil dos reis contra o Unxido (Why do the nations), que Deus desbarata (Thou shalt break them) antes do Aleluia.
+Parte III, Resurrección e vida eterna: a fe no Redentor vivo (I know that my Redeemer liveth), o misterio da transformación final (Behold, I tell you a mystery; The trumpet shall sound), a vitoria sobre a morte e o Amén.`,
+personaxes:{"Baixo":`Non é un personaxe: é a voz da autoridade e da profecía. Nos recitativos fala Deus mesmo ou o profeta; nas arias, o baixo comenta con maxestade (Thus saith, The trumpet), con furia (Why do the nations) ou con escuridade case pictórica (The people that walked). Pensa cada número como un sermón cantado, non como unha escena.`}},
+
+"La serva padrona":{obra:`Intermezzo en dúas partes, libreto de Gennaro Antonio Federico. Pergolesi compúxoo para representarse entre os actos da súa ópera seria Il prigionier superbo, estreada no Teatro San Bartolomeo de Nápoles o 5 de setembro de 1733. A obra pequena sobreviviu á grande: en 1752, unha compañía italiana levouna a París e desencadeou a Querelle des Bouffons, a disputa entre defensores da ópera francesa e da comedia italiana. Só ten tres personaxes, un deles mudo, e dura menos de tres cuartos de hora: é o modelo do estilo bufo napolitano, con melodías sinxelas, ritmo de fala e cambio rápido de afectos.`,
+actos:`Intermezzo primeiro: Uberto, vello solteirón acomodado, leva tres horas agardando polo chocolate que a súa criada Serpina non lle trae (Aspettare e non venire). Cando por fin aparece, ela contéstalle con descaro e Uberto explota (Sempre in contrasti). Serpina, por riba, prohíbelle saír da casa (Stizzoso, mio stizzoso). Uberto, farto, manda a Vespone buscarlle unha muller; Serpina proclama que esa muller será ela e Uberto resístese, cada vez con menos convicción (Lo conosco a quegli occhietti).
+Intermezzo segundo: Serpina anuncia que vai casar cun militar, o Capitán Tempesta, e pídelle a Uberto que se lembre dela con cariño (A Serpina penserete). Uberto conmóvese e non sabe se o que sente é piedade ou amor (Son imbrogliato io già). Aparece o capitán, que é Vespone disfrazado: esixe unha dote de catro mil escudos ou que Uberto case el mesmo con Serpina. Uberto escolle casar; descóbrese o engano, pero xa está namorado e acepta encantado (dúo final).`,
+personaxes:{"Uberto":`Baixo bufo. Vello solteiro, rico, cómodo, ríspido de palabra e brando de corazón. Refunfuña, ameaza e cede. A comicidade está no contraste entre o que di e o que sente: canto máis protesta, máis claro está que Serpina xa gañou. Non o fagas ridículo de máis: ten dignidade e, ao final, tenrura.`,"Serpina":`Soprano. Criada lista, mandona e encantadora, que sabe exactamente o que quere. Manexa a Uberto con descaro e con mimo.`,"Vespone":`Criado de Uberto, papel mudo. No segundo intermezzo disfrázase de Capitán Tempesta.`}},
+
+"I puritani":{obra:`Ópera seria en tres actos, libreto de Carlo Pepoli sobre un drama francés (Têtes rondes et Cavaliers). Última ópera de Bellini, estreada no Théâtre-Italien de París o 24 de xaneiro de 1835, oito meses antes da súa morte, cun reparto lendario (Grisi, Rubini, Tamburini, Lablache). Ambientada en Plymouth durante a guerra civil inglesa, cara a 1650: puritanos partidarios de Cromwell fronte a realistas fieis aos Estuardo. É a obra de Bellini con máis peso da orquestra e do belcanto heroico: liñas longuísimas, agudos extremos e un tratamento do barítono moi nobre.`,
+actos:`Acto I: na fortaleza puritana amence e reza a guarnición. Riccardo Forth, coronel puritano, sabe pola boca de Bruno que Elvira, a filla de lord Walton que lle fora prometida, casará co seu amado, o cabaleiro realista Arturo Talbo: o pai consentiu. Riccardo lamenta a perda (Or dove fuggo io mai?, Ah! per sempre io ti perdei) e Bruno anímao a refuxiarse no deber militar (Bel sogno beato). Giorgio, tío de Elvira, cóntalle que el mesmo convenceu ao pai. Chega Arturo á voda (A te, o cara). Entre os prisioneiros está Enrichetta, viúva de Carlos I; Arturo, por lealdade, axúdaa a fuxir disfrazada de noiva co veo de Elvira. Riccardo deixa que marchen, sabendo o que iso lle fará a Arturo. Elvira, crendo que a abandonaron, perde a razón.
+Acto II: Giorgio conta á corte a loucura de Elvira; ela aparece sen xuízo (Qui la voce sua soave). O Parlamento condenou a Arturo a morte. Giorgio convence a Riccardo de que, se Arturo morre, morrerá tamén Elvira, e os dous xuran combater xuntos pola liberdade (Suoni la tromba).
+Acto III: Arturo volve, perseguido, e reencóntrase con Elvira; ela recupera a razón e vólvea perder cando o prenden. Chega a noticia da vitoria de Cromwell e o indulto xeral: final feliz.`,
+personaxes:{"Riccardo":`Barítono. Riccardo Forth, coronel do exército puritano, home de honra e de mando que perde a muller que lle prometeran sen que ela o amase nunca. A súa dor é sincera e o seu resentimento tamén: no acto I deixa fuxir a Enrichetta con Arturo porque lle convén. No acto II é capaz de perdoar. A cavatina pide liña longa, legato nobre e un agudo brillante na cabaletta; nada de vilán.`}},
+
+"Carmen":{obra:`Opéra-comique en catro actos, libreto de Henri Meilhac e Ludovic Halévy sobre a novela de Prosper Mérimée (1845). Estreada na Opéra-Comique de París o 3 de marzo de 1875 con recepción fría; Bizet morreu tres meses despois, sen ver o éxito universal que chegou en Viena aquel outono (xa con recitativos de Guiraud no lugar dos diálogos falados). Sevilla, cara a 1820: soldados, cigarreiras, contrabandistas e un toureiro. Os couplets de Escamillo son o número máis célebre do barítono en francés.`,
+actos:`Acto I: praza de Sevilla, ante a fábrica de tabaco. Micaëla busca a Don José. As cigarreiras saen; Carmen canta a Habanera e tira unha flor a José. Tras unha lea na fábrica, José debe levar a Carmen presa; ela sedúceo (Séguedille) e el déixaa fuxir: degradado e arrestado.
+Acto II: taberna de Lillas Pastia. Carmen, Frasquita e Mercédès cantan e bailan. Entra o toureiro Escamillo entre vítores e canta os seus couplets (Votre toast); interésase por Carmen, que o rexeita polo momento. Os contrabandistas propóñenlle a Carmen un traballo. José sae do cárcere e vén vela; Carmen quere que deserte con ela (aria da flor). Chega Zuniga, José pelexa con el e xa non pode volver: únese aos contrabandistas.
+Acto III: na montaña. Carmen está cansa de José; as cartas anúncianlle a morte. Micaëla vén buscar a José. Escamillo aparece para ver a Carmen e loita a navalla con José; sepáranos. José marcha coa nai moribunda ameazando a Carmen.
+Acto IV: praza de touros de Sevilla. Escamillo chega con Carmen, que agora o ama. Mentres o toureiro triunfa dentro, José suplica a Carmen; ela négase e tírallle o anel. José mátaa.`,
+personaxes:{"Escamillo":`Barítono (ou baixo cantante). Toureiro célebre, seguro de si, vaidoso sen dobrez, afeito a que o adoren. Nos couplets canta para toda a taberna e, no retrouso, para Carmen. Non é vilán nin ridículo: é o home que non ten medo, e por iso Carmen acaba con el. A aria vai do Si bemol grave ao Fa agudo; a chave é o ritmo de marcha, a dicción clara e o brillo do retrouso.`}},
+
+"Don Pasquale":{obra:`Dramma buffo en tres actos, libreto de Giovanni Ruffini e do propio Donizetti, a partir dun libreto anterior de Angelo Anelli. Estreado no Théâtre-Italien de París o 3 de xaneiro de 1843 con Lablache, Tamburini, Grisi e Mario. É a última gran ópera bufa italiana e a máis fina: a comedia de vellos e mozos herdada de Goldoni, pero con personaxes de carne e cun final amargo para o vello. Roma, principios do século XIX.`,
+actos:`Acto I, escena 1: casa de Don Pasquale. O vello, solteiro e rico, decidiu casar para desherdar o sobriño Ernesto, que se nega a casar coa muller que el lle escolleu porque ama a Norina, viúva nova e sen fortuna. O doutor Malatesta, amigo dos dous, finxe axudar a Pasquale: descríbelle a súa "irmá" Sofronia, saída do convento, doce e modesta (Bella siccome un angelo). Pasquale, entusiasmado, anuncia a Ernesto que casa e o bota da casa.
+Acto I, escena 2: casa de Norina. Ela le unha novela de cabalerías e rí (Quel guardo il cavaliere). Malatesta explícalle o plan: farase pasar por Sofronia, casará con Pasquale nunha voda falsa e fará da súa vida un inferno ata que el entregue a Ernesto. Norina acepta e ensaia o papel (Pronta io son).
+Acto II: Ernesto, desesperado, decide emigrar (Cercherò lontana terra). Chega Sofronia, tímida, co veo posto; o notario (un primo de Malatesta) celebra o contrato e Ernesto, que entra nese momento, é obrigado a facer de testemuña. Asinado o contrato, Sofronia transfórmase nunha tirana: contrata criados, gasta, manda e trata a Pasquale a golpe de desprezo.
+Acto III: as facturas chéganlle a Pasquale por montóns. Sofronia sae ao teatro; el intenta impedirllo e ela dálle unha bofetada. Deixa caer unha nota cunha cita nocturna no xardín. Pasquale e Malatesta preparan a sorpresa (Cheti, cheti, immantinente). No xardín, Ernesto canta a serenata (Com'è gentil) e o dúo con Norina. Pasquale sorpréndeos; Malatesta propón que Ernesto case con Norina para que Sofronia marche da casa, Pasquale acepta, e descobre que Sofronia era Norina. Perdoa e todos cantan a moral: o vello que casa busca lea.`,
+personaxes:{"Malatesta":`Barítono. Doutor, amigo de Don Pasquale e cómplice de Ernesto e Norina. Enredador con calma, encanto e sentido do humor: nunca perde os nervios. En Bella siccome un angelo vende a súa irmá inventada como quen vende un cadro; en Pronta io son dirixe o ensaio da farsa, corrixindo a Norina ata que dá coa inxenua perfecta. Voz de cabaleiro: legato, elegancia e dicción rápida no dúo.`,"Norina":`Soprano. Viúva nova, alegre, lista e con xenio. Fai de Sofronia primeiro tímida e logo despótica, e pásao ben con iso, aínda que a bofetada lle pesa.`}},
+
+"Thaïs":{obra:`Comédie lyrique en tres actos e sete cadros, libreto de Louis Gallet sobre a novela de Anatole France (1890). Estreada na Ópera de París (Palais Garnier) o 16 de marzo de 1894 con Sibyl Sanderson e Jean-François Delmas; revisada en 1898. Exipto do século IV: os monxes cenobitas do deserto e a Alexandría pagá e refinada. A obra é un cruzamento de conversións: a cortesá cara á santidade e o monxe cara ao desexo. A Méditation para violín é o seu momento máis famoso.`,
+actos:`Acto I, cadro 1: a Tebaida, refuxio dos cenobitas á beira do Nilo. Athanaël volve de Alexandría transtornado: viu a cortesá Thaïs e quere salvala. O vello Palémon advírtelle que non se mesture co século. Nun soño ve a Thaïs no teatro, adorada pola multitude; decide partir.
+Acto I, cadro 2: Alexandría, terraza da casa de Nicias. Athanaël chega á cidade onde naceu e onde pecou, e maldíceaa (Voilà donc la terrible cité). O seu antigo compañeiro Nicias, filósofo rico e amante de Thaïs por unha semana máis, recíbeo con ironía e vísteo para a festa. Entra Thaïs con Nicias; Athanaël anúncialle que a vai converter; ela búrlase e desafíao co seu corpo; el foxe.
+Acto II, cadro 1: casa de Thaïs. Soa, ante o espello, teme envellecer (Dis-moi que je suis belle). Athanaël fálalle do amor eterno; ela vacila entre o pavor e a atracción. Méditation.
+Acto II, cadro 2: ante a casa de Thaïs, ao amencer. Ela sae convertida; Athanaël queima a casa cos seus tesouros. Nicias e a xente, indignados, ameazan a Athanaël.
+Acto III: nun oasis, a viaxe agotadora ata o convento de Albine; Thaïs, feliz, despídese de Athanaël, que descobre que a ama. De volta na Tebaida, o monxe confesa a Palémon a súa paixón e ten visións de Thaïs. No convento, Thaïs morre en éxtase mentres Athanaël, desesperado, lle grita que só a terra e o amor son verdade.`,
+personaxes:{"Athanaël":`Barítono. Monxe cenobita, orgulloso da súa santidade, nacido en Alexandría e converso do pracer ao ascetismo. Cre que quere salvar a Thaïs; en realidade deséxaa desde o principio e non o sabe. Na súa entrada en Alexandría mestúranse o odio, a nostalxia e a fascinación pola cidade: canta cara ao mar, cara ao seu pasado. Voz ampla e declamatoria, con moito texto: a dicción francesa é o traballo principal.`}},
+
+"Il barbiere di Siviglia":{obra:`Melodramma buffo en dous actos, libreto de Cesare Sterbini sobre a comedia de Beaumarchais (1775), primeira parte da triloxía de Figaro que Mozart continuara con Le nozze. Rossini compúxoo en menos de tres semanas; a estrea no Teatro Argentina de Roma, o 20 de febreiro de 1816, foi un fiasco famoso (había un Barbiere de Paisiello moi querido), e a segunda función un triunfo. Sevilla, século XVIII. É a ópera bufa por antonomasia: crescendos, silabatos vertixinosos e un Figaro que manda en todo.`,
+actos:`Acto I: ao amencer, o conde de Almaviva, disfrazado de estudante pobre chamado Lindoro, dá unha serenata a Rosina, pupila do vello doutor Bartolo, que a garda pechada e quere casar con ela. Entra Figaro, barbeiro e home para todo da cidade (Largo al factotum): coñece a casa e ofrece axuda a cambio de diñeiro. Rosina deixa caer unha carta; Figaro suxire ao conde que entre na casa disfrazado de soldado bébedo con boleta de aloxamento. Rosina, dentro, decide loitar (Una voce poco fa); Bartolo, alertado por Basilio, prepara a calumnia contra o rival (La calunnia); Figaro avisa a Rosina. O falso soldado entra, arma un escándalo e a garda vén a prendelo, pero libérao ao ver quen é: final caótico.
+Acto II: o conde volve como Don Alonso, mestre de música substituto de Basilio, e dá clase a Rosina diante de Bartolo. Figaro afeita a Bartolo para roubar a chave do balcón. Aparece Basilio san e todos o mandan á cama (Buona sera). Bartolo descobre a trama e fai crer a Rosina que Lindoro a vende ao conde; ela, ferida, acepta casar con Bartolo. Treboada. Almaviva e Figaro entran polo balcón, revélase a verdade e o notario que viña para Bartolo casa a Rosina co conde.`,
+personaxes:{"Figaro":`Barítono. Barbeiro, cirurxián, casamenteiro e correo de toda Sevilla: o factótum. Enerxía, orgullo do oficio, gusto polo diñeiro e polo enredo, e unha simpatía irresistible. A cavatina é o seu autorretrato: entra en escena falando de si mesmo e de todo o que lle piden. Tesitura alta para barítono (o Sol 4 repetido), 6/8 rapidísimo e un silabato final onde todo se xoga na dicción.`}},
+
+"Maruxa":{obra:`Égloga lírica en dous actos, música de Amadeo Vives e libreto de Luis Pascual Frutos. Estreouse no Teatro de la Zarzuela de Madrid o 28 de maio de 1914 e é, con Doña Francisquita, a obra máis célebre de Vives. Está ambientada nunha aldea galega, cantada en castelán con xiros e formas galegas, e tratada case como ópera: sen partes faladas, con orquestra rica e un preludio do segundo acto famoso. Personaxes: a pastora Maruxa, o pastor Pablo, a señorita Rosa, dona da granxa, o seu prometido Antonio e o vello mordomo Rufo.`,
+actos:`Acto I: nunha granxa galega, Maruxa e Pablo, pastores, quérense. Antonio, o noivo da señorita Rosa, encapríchase de Maruxa e cortéxaa; Rosa, celosa, decide seducir a Pablo. Rufo, o mordomo, observa e resmunga. Maruxa e Pablo, confundidos e feridos, sepáranse.
+Acto II: pasa a treboada (preludio). Rufo vai buscar a Maruxa, que fuxiu ao monte. Pablo, de noite, canta o seu amor por ela (nocturno: Aquí neste sitio). Rosa e Antonio enténdense e volven o un co outro; Maruxa e Pablo reconcílianse e a obra remata coas dúas parellas como deben estar, e Rufo bendicindo o que ve.`,
+personaxes:{"Pablo":`Barítono. Pastor galego, sinxelo, sincero e celoso. No nocturno do acto II está só, de noite, no lugar onde adoita atoparse con Maruxa, e canta para ela sen saber se volverá. É lírico e íntimo, non heroico: hai que cantalo coma quen fala baixo.`}},
+
+"Non chores, Sabeliña":{obra:`Zarzuela en tres actos, música de Gustavo Freire (Lugo, 1885–1963) e libreto de Xosé Trapero Pardo. Estreouse en Lugo en 1943 e considérase a primeira zarzuela cantada integramente en galego. Foi recuperada e editada nos últimos anos (partitura de Dos Acordes coa AGADIC; gravación de Clave Records, 2009). Argumento rural galego arredor de Sabeliña e Xosé. Non teño o argumento por actos con fiabilidade: escríbeo aquí cando o teñas da partitura ou do libreto.`,
+actos:`Acto I: (por completar)
+Acto II: (por completar)
+Acto III: romanza de Xosé.`,
+personaxes:{"Xosé":`Barítono. Mozo protagonista. Escribe aquí o que che conten na clase sobre o personaxe e o momento da romanza.`}},
+
+"Die Fledermaus":{obra:`Opereta en tres actos, libreto de Karl Haffner e Richard Genée sobre o vodevil francés Le Réveillon de Meilhac e Halévy. Estreada no Theater an der Wien o 5 de abril de 1874. É a obra mestra da opereta vienesa: valses, polcas e csárdás ao servizo dunha comedia de disfraces onde todos menten e ninguén sae ferido. Viena, un balneario preto da cidade, na noite de Fin de Ano.`,
+actos:`Acto I: en casa de Eisenstein. Alfred, antigo pretendente de Rosalinde, cántalle baixo a ventá. A criada Adele recibe unha invitación (en realidade da súa irmá) para o baile do príncipe Orlofsky e finxe que ten unha tía enferma. Eisenstein debe ingresar esa noite no cárcere por oito días, por ofender a un funcionario; o seu amigo Falke convénceo de ir antes ao baile de Orlofsky, disfrazado de marqués. Eisenstein, Rosalinde e Adele despídense con bágoas finxidas: os tres teñen plans para a noite (terceto So muss allein ich bleiben, con Adele). Alfred entra a cear con Rosalinde; o director do cárcere, Frank, vén buscar a Eisenstein e leva a Alfred, que se deixa prender para non comprometer a Rosalinde.
+Acto II: baile de Orlofsky. Adele fai de artista, Eisenstein de marqués, Frank de cabaleiro francés, e Rosalinde, disfrazada de condesa húngara, seduce ao seu propio home e quédalle co reloxo como proba. Todos brindan pola champaña e xúranse fraternidade (Brüderlein). Ás seis da mañá, Eisenstein e Frank corren para o cárcere.
+Acto III: no cárcere. O carcereiro Frosch está bébedo. Alfred segue preso no lugar de Eisenstein; chegan Frank, Adele, Eisenstein (que se disfraza de avogado) e Rosalinde. Descóbrese todo: Eisenstein indígnase pola cea de Alfred, Rosalinde saca o reloxo. Falke revela que todo foi a súa vinganza do morcego (Eisenstein deixárao unha vez durmido na rúa disfrazado de morcego). A culpa é da champaña.`,
+personaxes:{"Eisenstein":`Tenor ou barítono agudo (papel escrito para tenor, cantado tamén por barítonos). Gabriel von Eisenstein, rendista vienés, mullereiro e vaidoso, que vai ao baile no canto de ir ao cárcere. No terceto do acto I chora unha despedida que non sente: cada un dos tres pensa na súa festa. O «O je, o je, wie rührt mich dies!» é puro teatro de bágoas de crocodilo; a parte de Eisenstein está sen transcribir na app, engádea da partitura.`,"Rosalinde":`Soprano. Muller de Eisenstein; finxe dor e prepara a cea con Alfred.`,"Adele":`Soprano. Criada; finxe dor pola tía e vai ao baile.`}},
+
+"12 canciones populares":{obra:`Ciclo de doce cancións para voz e piano de Carlos Guastavino (Santa Fe, 1912 – 2000), sobre poemas de León Benarós, compostas nos anos sesenta e publicadas por Lagos en Buenos Aires. Non citan melodías folclóricas: son cancións «á maneira popular», con aires de zamba, vidala, chacarera, milonga e cueca, harmonía tonal e piano cantábile. Guastavino, ao marxe das vangardas, fixo da canción de cámara arxentina un xénero propio; este ciclo é a súa cara máis directa e sinxela. Textos con dereitos de autor: cópiaos da partitura.`,
+actos:`Cada canción é un cadro independente: paisaxe, amor, ausencia, a pampa, o forasteiro. Anota aquí a orde en que as traballes e o aire folclórico de cada unha.`,
+personaxes:{}}
+};
+function obra(m,t,o,a,p,i,extra){
+  var b={id:"o"+Math.random().toString(36).slice(2,9),materia:m,titulo:t,obra:o||"",autor:a||"",personaxe:p||"",idioma:i||"",
+    contexto:"",orixinal:"",traducion:"",pronuncia:"",notas:"",ataOnde:"",refs:[],fases:{},sesions:[],bpm:80,pdfs:[],num:"",orde:99};
+  if(extra)for(var k in extra)b[k]=extra[k];
+  return b;
+}
+var AFI={
+"Thus saith the Lord":`ðʌs sɛθ ðə lɔːd ɒv hoʊsts
+jɛt wʌns ə ˈlɪtəl ʍaɪl
+ænd aɪ wɪl ʃeɪk ðə ˈhɛvənz ænd ði ɜːθ
+ðə siː ænd ðə draɪ lænd
+ænd aɪ wɪl ʃeɪk ɔːl ˈneɪʃənz
+ænd ðə dɪˈzaɪəɾ ɒv ɔːl ˈneɪʃənz ʃæl kʌm
+
+ðə lɔːd huːm jiː siːk
+ʃæl ˈsʌdənlɪ kʌm tuː hɪz ˈtɛmpəl
+ˈiːvən ðə ˈmɛsɪndʒəɾ ɒv ðə ˈkʌvənənt huːm jiː dɪˈlaɪt ɪn
+bɪˈhoʊld hiː ʃæl kʌm sɛθ ðə lɔːd ɒv hoʊsts`,
+"But who may abide":`bʌt huː meɪ əˈbaɪd ðə deɪ ɒv hɪz ˈkʌmɪŋ
+ænd huː ʃæl stænd ʍɛn hiː əˈpɪəɾɪθ
+fɔː hiː ɪz laɪk ə rɪˈfaɪnəz ˈfaɪə`,
+"For behold, darkness shall cover the earth":`fɔː bɪˈhoʊld ˈdɑːknɪs ʃæl ˈkʌvə ði ɜːθ
+ænd ɡroʊs ˈdɑːknɪs ðə ˈpiːpəl
+bʌt ðə lɔːd ʃæl əˈraɪz əˈpɒn ðiː
+ænd hɪz ˈɡlɔːɾɪ ʃæl biː siːn əˈpɒn ðiː
+ænd ðə ˈdʒɛntaɪlz ʃæl kʌm tuː ðaɪ laɪt
+ænd kɪŋz tuː ðə ˈbraɪtnɪs ɒv ðaɪ ˈraɪzɪŋ`,
+"The people that walked in darkness":`ðə ˈpiːpəl ðæt wɔːkt ɪn ˈdɑːknɪs
+hæv siːn ə ɡreɪt laɪt
+ænd ðeɪ ðæt dwɛl ɪn ðə lænd ɒv ðə ˈʃædoʊ ɒv dɛθ
+əˈpɒn ðɛm hæθ ðə laɪt ˈʃaɪnɛd`,
+"Why do the nations so furiously rage together?":`ʍaɪ duː ðə ˈneɪʃənz soʊ ˈfjʊəɾɪəslɪ reɪdʒ tuˈɡɛðə
+ænd ʍaɪ duː ðə ˈpiːpəl ɪˈmædʒɪn ə veɪn θɪŋ
+
+ðə kɪŋz ɒv ði ɜːθ raɪz ʌp
+ænd ðə ˈruːləz teɪk ˈkaʊnsəl tuˈɡɛðə
+əˈɡɛnst ðə lɔːd ænd əˈɡɛnst hɪz əˈnɔɪntɪd`,
+"Behold, I tell you a mystery":`bɪˈhoʊld aɪ tɛl juː ə ˈmɪstəɾɪ
+wiː ʃæl nɒt ɔːl sliːp
+bʌt wiː ʃæl ɔːl biː tʃeɪndʒd ɪn ə ˈmoʊmɛnt
+ɪn ðə ˈtwɪŋklɪŋ ɒv æn aɪ
+æt ðə lɑːst ˈtrʌmpɪt`,
+"Thou art gone up on high":`ðaʊ ɑːt ɡɒn ʌp ɒn haɪ
+ðaʊ hæst lɛd kæpˈtɪvɪtɪ ˈkæptɪv
+ænd rɪˈsiːvd ɡɪfts fɔː mɛn
+jeɪ ˈiːvən fɔː ðaɪn ˈɛnɪmɪz
+ðæt ðə lɔːd ɡɒd maɪt dwɛl əˈmʌŋ ðɛm`,
+"The trumpet shall sound":`ðə ˈtrʌmpɪt ʃæl saʊnd
+ænd ðə dɛd ʃæl biː reɪzd ɪnkəˈrʌptɪbəl
+ænd wiː ʃæl biː tʃeɪndʒd
+
+fɔː ðɪs kəˈrʌptɪbəl mʌst pʊt ɒn ɪnkəˈrʌpʃən
+ænd ðɪs ˈmɔːtəl mʌst pʊt ɒn ɪmɔːˈtælɪtɪ`,
+"Aspettare e non venire":`aspetˈtaːre e non veˈniːre
+ˈstaːre a ˈlɛtto e non dorˈmiːre
+bɛn serˈviːre e non ɡraˈdiːre
+son tre ˈkɔːze da moˈriːre`,
+"Sempre in contrasti":`ˈsɛmpre in konˈtrasti
+kon te si sta
+e kwa e la
+e su e dʒu
+e si e nɔ
+or ˈkwesto ˈbasti
+fiˈnir si pwɔ
+
+ma ke ti ˈpaːre
+ɔ ˈiːo a kreˈpaːre
+siɲˈɲor ˈmiːo nɔ
+
+peˈrɔ doˈvrai
+per ˈsɛmpre ˈpjandʒere
+la ˈtuːa dizˈɡrattsja
+e alˈlor diˈrai
+ke bɛn ti sta
+
+ke ˈdiːtʃi tu
+non ɛ koˈzi
+a ke nɔ si
+ma koˈzi ɛ`,
+"Lo conosco a quegli occhietti":`SERPINA. lo koˈnosko a ˈkweʎʎi okˈkjetti
+ˈfurbi ˈlaːdri maliɲˈɲetti
+ke sebˈbɛn voi ˈdiːte nɔ
+pur matˈtʃennano di si
+
+UBERTO. siɲɲoˈriːna viŋɡanˈnaːte
+ˈtrɔppo in ˈalto voi voˈlaːte
+ʎi ˈɔkki ed ˈiːo ˈdiːkon nɔ
+ed ɛ un ˈsoɲɲo ˈkwesto si
+
+SERPINA. ma perˈke non son ˈiːo ˈbɛlla
+ɡratˈtsjoːza e spiriˈtoːza
+su miˈraːte leddʒaˈdriːa
+ve ke ˈbriːo ke maesˈta
+
+UBERTO. a kosˈtɛi mi va tenˈtando
+ˈkwanto va ke me la fa
+SERPINA. ei mi par ke va kaˈlando
+ˈviːa siɲˈɲoːre
+UBERTO. ɛ ˈvanne ˈviːa
+SERPINA. rizolˈveːte
+UBERTO. ɛ ˈmatta sɛi
+SERPINA. son per voi ʎi afˈfɛtti ˈmjɛi
+e doˈvreːte spoˈzar me
+UBERTO. o ke imˈbrɔʎʎo ˈeʎʎi ɛ per me`,
+"Son imbrogliato io già":`son imbroʎˈʎaːto ˈiːo dʒa
+ɔ un ˈtʃɛrto ke nel ˈkɔːre
+ke dir per me non sɔ
+sɛ aˈmoːre o sɛ pjeˈta
+
+ˈsɛnto un ke pɔi mi ˈdiːtʃe
+uˈbɛrto ˈpɛnsa a te
+
+ˈiːo stɔ fra il si e il nɔ
+fra il ˈvɔʎʎo e fra il non ˈvɔʎʎo
+e ˈsɛmpre pju mimˈbrɔʎʎo
+a ˈmiːzero infeˈliːtʃe
+ke mai saˈra di me`,
+"Per te ho io nel core – Contento tu sarai":`SERPINA. konˈtɛnto tu saˈrai
+aˈvrai aˈmor per me
+UBERTO. sɔ ke konˈtɛnto ɛ il ˈkɔːre
+e aˈmoːre aˈvrɔ per te
+SERPINA. di pur la veriˈta
+UBERTO. kwesˈtɛ la veriˈta
+SERPINA. o ˈdiːo mi par ke nɔ
+UBERTO. non dubiˈtaːre o nɔ
+SERPINA. o ˈspɔːzo ɡratˈtsjoːzo
+UBERTO. diˈlɛtta ˈmiːa ˈspɔːza
+A DÚO. koˈzi mi fai ɡoˈder`,
+"Or dove fuggo io mai? – Ah! per sempre io ti perdei":`or ˈdoːve ˈfuɡɡo ˈiːo mai ˈdoːve mai ˈtʃɛːlo
+ʎi orˈrɛndi afˈfanni ˈmjɛi ˈkoːme kwei ˈkanti
+mi riˈswɔːnano alˈlalma aˈmaːri ˈpjanti
+o elˈviːra o ˈmiːo sosˈpir soˈaːve
+per ˈsɛmpre ˈiːo ti perˈdei
+ˈsɛntsa ˈspɛːme ed aˈmor in ˈkwesta ˈviːta
+or ke riˈmaːne a me
+
+a per ˈsɛmpre ˈiːo ti perˈdei
+fjor daˈmoːre o ˈmiːa speˈrantsa
+a la ˈviːta ke maˈvantsa
+saˈra ˈpjɛːna di doˈlor
+
+ˈkwando erˈrai per ˈanni ed ˈanni
+in poˈter ˈdella venˈtuːra
+ˈiːo sfiˈdai ʃaˈɡuːra e afˈfanni
+ˈnella ˈspɛːme del ˈtuːo aˈmor`,
+"Votre toast":`vɔtrə tost ʒə pø vu lə rɑ̃drə
+seɲɔr seɲɔr kar avɛk le sɔlda
+wi le torero pœvə sɑ̃tɑ̃drə
+pur plɛzir pur plɛzir ilz‿ɔ̃ le kɔ̃ba
+
+lə sirk ɛ plɛ̃ sɛ ʒur də fɛtə
+lə sirk ɛ plɛ̃ dy o ɑ̃ bɑ
+le spɛktatœr pɛrdɑ̃ la tɛtə
+le spɛktatœr sɛ̃tɛrpɛlə(t)‿a ɡrɑ̃ fraka
+
+apɔstrɔfə kri e tapaʒə
+puse ʒyskəz‿a la fyrœr
+kar sɛ la fɛtə dy kuraʒə
+sɛ la fɛtə de ʒɑ̃ də kœr
+alɔ̃ ɑ̃ ɡardə alɔ̃ alɔ̃ a
+
+toreadɔr ɑ̃ ɡardə toreadɔr toreadɔr
+e sɔ̃ʒə bjɛ̃ wi sɔ̃ʒ‿ɑ̃ kɔ̃batɑ̃
+kœ̃n‿œj nwar tə rəɡardə
+e kə lamur tatɑ̃
+toreadɔr lamur lamur tatɑ̃
+
+tu dœ̃ ku ɔ̃ fɛ silɑ̃sə
+ɔ̃ fɛ silɑ̃sə a kə sə pɑsətil
+ply də kri sɛ lɛ̃stɑ̃
+lə toro selɑ̃s‿ɑ̃ bɔ̃disɑ̃ ɔr dy tɔril
+
+il selɑ̃sə il ɑ̃trə il frapə
+œ̃ ʃəval rulə ɑ̃trɛnɑ̃ œ̃ pikadɔr
+a bravo tɔro yrlə la fulə
+lə toro va il vjɛ̃ il vjɛ̃ e frap‿ɑ̃kɔr
+
+ɑ̃ səkwɑ̃ se bɑ̃dərijə
+plɛ̃ də fyrœr il kur
+lə sirk ɛ plɛ̃ də sɑ̃
+ɔ̃ sə sovə ɔ̃ frɑ̃ʃi le ɡrijə
+sɛ tɔ̃ tur mɛ̃tənɑ̃
+alɔ̃ ɑ̃ ɡardə alɔ̃ alɔ̃ a`,
+"Bella siccome un angelo":`ˈbɛlla sikˈkoːme un ˈandʒelo
+in ˈtɛrra pelleˈɡriːno
+ˈfreska sikˈkoːme il ˈdʒiʎʎo
+ke ˈsaːpre sul matˈtiːno
+ˈɔkkjo ke ˈparla e ˈriːde
+ˈzɡwardo ke i kɔr konˈkwiːde
+ˈkjɔːma ke ˈvintʃe ˈlɛːbano
+sorˈriːzo iŋkantaˈtor
+
+ˈalma innoˈtʃɛnte inˈdʒɛːnwa
+ke se meˈdezma iɲˈɲɔːra
+moˈdɛstja impaɾedˈdʒaːbile
+bonˈta ke vinnaˈmoːra
+ai ˈmiːzeri pjeˈtoːza
+dʒenˈtil ˈdoltʃe amoˈroːza
+il tʃɛl la ˈfatta ˈnaʃʃere
+per far beˈaːto un kɔr`,
+"Voilà donc la terrible cité":`vwala dɔ̃k la tɛriblə site
+alɛksɑ̃driə alɛksɑ̃driə
+u ʒə sɥi ne dɑ̃ lə peʃe
+lɛr brijɑ̃ u ʒe rɛspire
+lafrø parfœ̃ də la lyksyrə
+
+vwala la mɛr vɔlyptɥøzə
+u ʒekutɛ ʃɑ̃te la sirɛn‿oz‿jø dɔr
+wi vwala mɔ̃ bɛrso səlɔ̃ la ʃɛr
+alɛksɑ̃driə o ma patriə
+mɔ̃ bɛrso ma patriə
+
+də tɔ̃n‿amur ʒe deturne mɔ̃ kœr
+pur ta riʃɛsə ʒə tə ɛ
+pur ta sjɑ̃s‿e ta bote ʒə tə ɛ
+e mɛ̃tənɑ̃ ʒə tə modi
+kɔm‿œ̃ tɑ̃plə ɑ̃te par lez‿ɛspriz‿ɛ̃pyr
+
+vəne ɑ̃ʒə dy sjɛl suflə də djø
+parfyme dy batəmɑ̃ də voz‿ɛlə
+lɛr kɔrɔ̃py ki va mɑ̃virɔne`,
+"Largo al factotum":`ˈlarɡo al fakˈtɔːtum ˈdella tʃitˈta
+ˈprɛsto a botˈteːɡa ke ˈlalba ɛ dʒa
+a ke bɛl ˈviːvere ke bɛl pjaˈtʃeːre
+per un barˈbjɛːre di kwaliˈta
+
+a ˈbraːvo ˈfiːɡaro ˈbraːvo braˈvissimo
+fortunaˈtissimo per veriˈta
+
+ˈpronto a far ˈtutto la ˈnɔtte e il ˈdʒorno
+ˈsɛmpre dinˈtorno in ˈdʒiːro sta
+miʎˈʎor kukˈkaɲɲa per un barˈbjɛːre
+ˈviːta pju ˈnɔːbile nɔ non si da
+
+raˈzoːri e ˈpɛttini lanˈtʃette e ˈfɔrbitʃi
+al ˈmiːo koˈmando ˈtutto kwi sta
+vɛ la riˈsorsa pɔi del mesˈtjɛːre
+ˈkolla donˈnetta kol kavaˈljɛːre
+
+ˈtutti mi ˈkjɛːdono ˈtutti mi ˈvɔʎʎono
+ˈdɔnne raˈɡattsi ˈvɛkki fanˈtʃulle
+kwa la parˈrukka ˈprɛsto la ˈbarba
+kwa la saŋˈɡwiɲɲa ˈprɛsto il biʎˈʎetto
+
+ˈfiːɡaro ˈfiːɡaro ˈfiːɡaro
+aiˈmɛ ke ˈfuːrja aiˈmɛ ke ˈfolla
+ˈuːno ˈalla ˈvɔlta per kariˈta
+ˈfiːɡaro son kwa
+ei ˈfiːɡaro son kwa
+ˈfiːɡaro kwa ˈfiːɡaro la
+ˈfiːɡaro su ˈfiːɡaro dʒu
+
+ˈpronto pronˈtissimo son ˈkoːme il ˈfulmine
+ˈsoːno il fakˈtɔːtum ˈdella tʃitˈta
+a ˈbraːvo ˈfiːɡaro ˈbraːvo braˈvissimo
+a te forˈtuːna non maŋkeˈra`,
+"Pronta io son":`NORINA. ˈpronta ˈiːo son purˈkiːo non ˈmaŋki
+allaˈmor del ˈkaːro ˈbɛːne
+faˈrɔ imˈbrɔʎʎi faˈrɔ ˈʃɛːne
+sɔ bɛn ˈiːo kwel kɔ da far
+
+MALATESTA. voi saˈpeːte se derˈnɛsto
+ˈsoːno aˈmiːko e bɛn ʎi ˈvɔʎʎo
+ˈsoːlo ˈtɛnde il ˈnɔstro imˈbrɔʎʎo
+dɔn pasˈkwaːle a korbelˈlar
+
+NORINA. ˈsjaːmo inˈteːzi ˈprɛndo imˈpeɲɲo
+MALATESTA. ˈiːo la ˈparte ˈɛkko vinˈseɲɲo
+NORINA. mi voˈleːte ˈfjɛːra mi voˈleːte ˈmɛsta
+MALATESTA. nɔ la ˈparte non ɛ ˈkwesta
+NORINA. ɔ da ˈpjandʒer ɔ da ɡriˈdaːre
+MALATESTA. nɔ la ˈparte non ɛ ˈkwesta
+ˈstaːte un ˈpɔːko ad askolˈtar
+konˈvjɛn far la sempliˈtʃetta
+NORINA. ˈpɔsso in ˈkwesto dar letˈtsjoːne
+mi verˈɡoɲɲo son tsitˈtɛlla
+ˈɡrattsje ˈsɛrva siɲˈɲor si
+MALATESTA. ˈbraːva ˈbraːva brikkonˈtʃɛlla
+va beˈnissimo koˈzi
+
+NORINA. ˈvaːdo ˈkorro al ɡran tʃiˈmento
+ˈpjɛːno ɔ il ˈkɔːre dardiˈmento
+a kwel ˈvɛkkjo afˈfe la ˈtɛsta
+ˈkwesta ˈvɔlta a da dʒiˈrar
+
+MALATESTA. ˈpɔːko ˈpɛnsa dɔn pasˈkwaːle
+ke bokˈkon di tempoˈraːle
+si preˈpaːra in ˈkwesto ˈpunto
+sul ˈsuːo ˈkaːpo a roveʃˈʃar`,
+"So muss allein ich bleiben":`ROSALINDE. zoː mʊs aˈlaɪn ɪç ˈblaɪbən
+axt ˈtaːɡə ˈoːnə dɪç
+viː zɔl ɪç diːɐ bəˈʃraɪbən
+maɪn laɪt zoː ˈfʏrçtɐlɪç
+viː veːɐt ɪç ɛs ɛɐˈtraːɡən
+das mɪç maɪn man fɛɐˈliːs
+veːm zɔl maɪn laɪt ɪç ˈklaːɡən
+oː ɡɔt viː ryːɐt mɪç diːs
+
+TODOS. oː jeː oː jeː viː ryːɐt mɪç diːs
+
+ROSALINDE. ɪç ˈveːɐdə daɪn ɡəˈdɛŋkən
+dɛs ˈmɔrɡəns baɪm kaˈfeː
+vɛn ɪç diːɐ aɪn vɪl ˈʃɛŋkən
+diː ˈleːrə ˈtasə zeː
+kan ˈkaɪnən ɡruːs diːɐ ˈvɪŋkən
+aʊs ˈjamɐ veːɐt ɪç ɡvɪs
+iːn ʃvarts ʊnt ˈbɪtɐ ˈtrɪŋkən ax`
+};
+function y(id,et,nota){return {url:"https://www.youtube.com/watch?v="+id,etiqueta:et,nota:nota||""};}
+function w(url,et,nota){return {url:url,etiqueta:et,nota:nota||""};}
+function semente(){
+  var M="O Mesías",H="G. F. Händel",S="La serva padrona",P="G. B. Pergolesi",G="Carlos Guastavino";
+  var rThus=[y("vtV66X3S_2Q","Matthew Curran, baixo","Recitativo e aria seguidos, versión de baixo"),y("frYj-Uw9gcY","Joseph Smith, Chicago Chamber Orchestra","Recitativo e aria seguidos"),y("BEfWoCCqIZc","Academy of Ancient Music, Hogwood","Instrumentos de época")];
+  var rDark=[y("VmX52fHLFC4","David Thomas, Hogwood, Academy of Ancient Music","Recitativo e aria seguidos"),y("IiLJC6p3sjM","Philippe Sly, Trinity Wall Street","Recitativo e aria seguidos"),y("B0A_1LovZJc","Florian Boesch, Viena 2009","Versión escenificada")];
+  var rServa=[y("-FaHrId3Mk8","Ópera completa, Bruxelas 1996 (EuroArts)","Con subtítulos en inglés"),y("R5k29e2wbF4","Ópera completa, Gorizia 2024","Lucas Somoza Osterc como Uberto"),y("HLGh5DWixZk","Uberto, subtitulado en castelán",""),w("https://opera-guide.ch/en/operas/la+serva+padrona/libretto/it/","Libreto completo en italiano","Para os recitativos"),w("https://imslp.org/wiki/La_serva_padrona_(Pergolesi,_Giovanni_Battista)","Partituras en IMSLP","Cada número por separado")];
+  var rGua=[w("https://www.elargonauta.com/partituras-y-ediciones-criticas/doce-canciones-populares-canto-y-piano/979-0-69882-654-9/","Edición de canto e piano (Melos)","Índice das doce cancións e poetas")];
+  function gua(t,extra){return obra("camara",t,"12 canciones populares",G,"","Castelán",{contexto:"Texto con dereitos de autor: pégao ti dende a partitura.",refs:rGua.concat(extra||[])});}
+  var lista=[
+  obra("hist","Thus saith the Lord",M,H,"Baixo","Inglés",{contexto:"Recitativo acompañado. Parte I. Axeo 2, 6-7 e Malaquías 3, 1.",refs:rThus,
+   orixinal:`Thus saith the Lord of Hosts:
+Yet once a little while,
+and I will shake the heavens and the earth,
+the sea and the dry land;
+and I will shake all nations,
+and the desire of all nations shall come.
+
+The Lord, whom ye seek,
+shall suddenly come to His temple,
+even the messenger of the covenant, whom ye delight in;
+behold, He shall come, saith the Lord of Hosts.`,
+   traducion:`Así di o Señor dos exércitos:
+Unha vez máis, dentro de pouco,
+farei tremer os ceos e a terra,
+o mar e a terra seca;
+e farei tremer todas as nacións,
+e virá o desexado de todas as nacións.
+
+O Señor, a quen buscades,
+virá de súpeto ao seu templo,
+o mensaxeiro da alianza, en quen vos compracedes;
+velaí vén, di o Señor dos exércitos.`}),
+  obra("hist","But who may abide",M,H,"Baixo","Inglés",{contexto:"Aria. Parte I. Malaquías 3, 2. Existe tamén en versión para alto, máis florida.",refs:rThus,
+   orixinal:`But who may abide the day of His coming?
+And who shall stand when He appeareth?
+For He is like a refiner's fire.`,
+   traducion:`Pero quen poderá soportar o día da súa vinda?
+E quen se terá en pé cando El apareza?
+Porque El é coma o lume do fundidor.`}),
+  obra("hist","For behold, darkness shall cover the earth",M,H,"Baixo","Inglés",{contexto:"Recitativo acompañado. Parte I. Isaías 60, 2-3.",refs:rDark,
+   orixinal:`For behold, darkness shall cover the earth,
+and gross darkness the people;
+but the Lord shall arise upon thee,
+and His glory shall be seen upon thee.
+And the Gentiles shall come to thy light,
+and kings to the brightness of thy rising.`,
+   traducion:`Pois velaí que a escuridade cubrirá a terra,
+e unha mesta tebra os pobos;
+pero sobre ti erguerase o Señor,
+e a súa gloria verase sobre ti.
+E os xentís virán á túa luz,
+e os reis ao resplandor do teu abrente.`}),
+  obra("hist","The people that walked in darkness",M,H,"Baixo","Inglés",{contexto:"Aria. Parte I. Isaías 9, 2.",refs:rDark,
+   orixinal:`The people that walked in darkness
+have seen a great light;
+and they that dwell in the land of the shadow of death,
+upon them hath the light shined.`,
+   traducion:`O pobo que camiñaba na escuridade
+viu unha gran luz;
+e os que moran na terra da sombra da morte,
+sobre eles brillou a luz.`}),
+  obra("hist","Why do the nations so furiously rage together?",M,H,"Baixo","Inglés",{contexto:"Aria. Parte II. Salmo 2, 1-2. Hai unha versión abreviada que remata en recitativo: pregunta cal facedes.",
+   refs:[y("S_d83rgKaJM","Robert Hale, Gardiner, English Baroque Soloists",""),y("meiKfLibZuQ","Tafelmusik",""),y("Whj02pRWpJ0","Jonathan Woody, Handel Aria Competition 2019",""),y("n8yO8Kq2_ms","Gravación con partitura á vista","Útil para seguir as coloraturas")],
+   orixinal:`Why do the nations so furiously rage together,
+and why do the people imagine a vain thing?
+
+The kings of the earth rise up,
+and the rulers take counsel together
+against the Lord, and against His Anointed.`,
+   traducion:`Por que se enfurecen tanto as nacións,
+e por que os pobos matinan cousas vas?
+
+Érguense os reis da terra,
+e os príncipes conspiran xuntos
+contra o Señor e contra o seu Unxido.`}),
+  obra("hist","Thou art gone up on high",M,H,"Baixo","Inglés",{contexto:"Aria. Parte II. Salmo 68, 18. Versión para baixo (32a, apéndice da edición Bärenreiter); a versión habitual é para alto.",
+   orixinal:`Thou art gone up on high;
+Thou hast led captivity captive,
+and received gifts for men;
+yea, even for Thine enemies,
+that the Lord God might dwell among them.`,
+   traducion:`Subiches ás alturas;
+levaches cativo o cativerio,
+e recibiches dons para os homes;
+si, mesmo para os teus inimigos,
+para que o Señor Deus habite entre eles.`}),
+  obra("hist","Behold, I tell you a mystery",M,H,"Baixo","Inglés",{contexto:"Recitativo acompañado. Parte III. 1 Corintios 15, 51-52. Enlaza con «The trumpet shall sound».",
+   refs:[y("WYOqbC692Y8","Laurence Williams, con piano","Recitativo e aria seguidos")],
+   orixinal:`Behold, I tell you a mystery;
+we shall not all sleep,
+but we shall all be changed in a moment,
+in the twinkling of an eye,
+at the last trumpet.`,
+   traducion:`Mirade, dígovos un misterio:
+non todos durmiremos,
+pero todos seremos transformados nun intre,
+nun abrir e pechar de ollos,
+ao son da derradeira trompeta.`}),
+  obra("hist","The trumpet shall sound",M,H,"Baixo","Inglés",{contexto:"Aria da capo con trompeta obbligata. Parte III. 1 Corintios 15, 52-53.",
+   refs:[y("IUOAWT3mXXA","Robert Hale, Gardiner, English Baroque Soloists",""),y("cx_Q-KMtP3o","Tafelmusik",""),y("vRKSTW7vq1A","Kevin Deas, Boston Baroque",""),y("WYOqbC692Y8","Laurence Williams, con piano","Inclúe o recitativo")],
+   orixinal:`The trumpet shall sound,
+and the dead shall be raised incorruptible,
+and we shall be changed.
+
+For this corruptible must put on incorruption,
+and this mortal must put on immortality.`,
+   traducion:`Soará a trompeta,
+e os mortos resucitarán incorruptibles,
+e nós seremos transformados.
+
+Porque isto corruptible ten que se vestir de incorrupción,
+e isto mortal ten que se vestir de inmortalidade.`}),
+
+  gua("Bonita rama de sauce"),gua("El sampedrino"),gua("Los desencuentros"),gua("Quisiera ser por un rato"),
+  gua("Vidala del secadal"),gua("Pampamapa",[w("https://open.spotify.com/track/5SE1kgwqBFUJ6nU9etjRMK","María Aragón e Norberto Capelli (Spotify)","")]),
+  gua("Abismo de sed"),gua("Pampa sola"),gua("El forastero"),gua("La siempre viva"),gua("Hermano"),gua("Mi viña de Chapanay"),
+
+  obra("escea","Aspettare e non venire",S,P,"Uberto","Italiano",{contexto:"Introdución. Intermezzo primeiro. Uberto leva tres horas agardando o chocolate que Serpina non lle trae.",refs:rServa,
+   orixinal:`Aspettare e non venire,
+stare a letto e non dormire,
+ben servire e non gradire,
+son tre cose da morire.`,
+   traducion:`Agardar e que non veñan,
+estar na cama e non durmir,
+servir ben e non agradar,
+son tres cousas para morrer.`}),
+  obra("escea","Sempre in contrasti",S,P,"Uberto","Italiano",{contexto:"Aria. Intermezzo primeiro. Uberto rífalle a Serpina; o «Ma che ti pare?» vai dirixido a Vespone.",refs:rServa,
+   orixinal:`Sempre in contrasti
+con te si sta.
+E qua e là,
+e su e giù,
+e sì e no.
+Or questo basti,
+finir si può.
+
+Ma che ti pare?
+Ho io a crepare?
+Signor mio, no.
+
+Però dovrai
+per sempre piangere
+la tua disgrazia,
+e allor dirai
+che ben ti sta.
+
+Che dici tu?
+Non è così?
+Ah! che! no! sì!
+Ma così è.`,
+   traducion:`Sempre en liortas
+se está contigo.
+E por aquí e por alá,
+e arriba e abaixo,
+e si e non.
+Pois xa abonda,
+isto pode rematar.
+
+E a ti que che parece?
+Teño eu que rebentar?
+Non, meu señor.
+
+Pero terás
+que chorar para sempre
+a túa desgraza,
+e entón dirás
+que o tes ben merecido.
+
+Que dis ti?
+Non é así?
+Ah! que! non! si!
+Pois así é.`}),
+  obra("escea","Lo conosco a quegli occhietti",S,P,"Uberto, con Serpina","Italiano",{contexto:"Dúo que pecha o intermezzo primeiro. Texto de memoria: compróbao coa partitura.",refs:rServa,
+   orixinal:`SERPINA. Lo conosco a quegli occhietti
+furbi, ladri, malignetti,
+che, sebben voi dite no,
+pur m'accennano di sì.
+
+UBERTO. Signorina, v'ingannate.
+Troppo in alto voi volate,
+gli occhi ed io dicon no,
+ed è un sogno questo sì.
+
+SERPINA. Ma perché? Non son io bella,
+graziosa e spiritosa?
+Su, mirate, leggiadria,
+ve' che brio, che maestà.
+
+UBERTO. (Ah! costei mi va tentando;
+quanto va che me la fa.)
+SERPINA. (Ei mi par che va calando.)
+Via, signore.
+UBERTO. Eh! vanne via.
+SERPINA. Risolvete.
+UBERTO. Eh! matta sei.
+SERPINA. Son per voi gli affetti miei
+e dovrete sposar me.
+UBERTO. Oh che imbroglio egli è per me!`,
+   traducion:`SERPINA. Coñézoo neses olliños
+pillos, ladróns, malvadiños,
+que, aínda que vós digades que non,
+fanme acenos de que si.
+
+UBERTO. Señorita, enganádesvos.
+Voades demasiado alto,
+os ollos e mais eu dicimos que non,
+e ese si é un soño.
+
+SERPINA. Pero por que? Non son fermosa,
+graciosa e enxeñosa?
+Veña, mirade que xeito,
+vede que garbo, que maxestade.
+
+UBERTO. (Ah! esta vaime tentando;
+a que ao final mo consegue.)
+SERPINA. (Paréceme que vai cedendo.)
+Veña, señor.
+UBERTO. Eh! vaite de aquí.
+SERPINA. Decidídevos.
+UBERTO. Eh! estás tola.
+SERPINA. Os meus afectos son para vós
+e teredes que casar comigo.
+UBERTO. Ai, que lea é esta para min!`}),
+  obra("escea","Son imbrogliato io già",S,P,"Uberto","Italiano",{contexto:"Aria. Intermezzo segundo. Uberto dubida entre a compaixón e o amor por Serpina. Vai precedida do recitativo acompañado «Per altro io penserei».",refs:rServa,
+   orixinal:`Son imbrogliato io già;
+ho un certo che nel core,
+che dir per me non so
+s'è amore, o s'è pietà.
+
+Sento un che, poi mi dice:
+Uberto, pensa a te.
+
+Io sto fra il sì e il no,
+fra il voglio e fra il non voglio,
+e sempre più m'imbroglio.
+Ah misero, infelice,
+che mai sarà di me!`,
+   traducion:`Xa estou ben enleado;
+teño un non sei que no corazón,
+que eu mesmo non sei dicir
+se é amor ou se é piedade.
+
+Sinto unha voz que logo me di:
+Uberto, pensa en ti.
+
+Estou entre o si e o non,
+entre o quero e o non quero,
+e cada vez me enleo máis.
+Ai, mísero, infeliz,
+que vai ser de min!`}),
+  obra("escea","Per te ho io nel core – Contento tu sarai",S,P,"Uberto, con Serpina","Italiano",{contexto:"A edición Ricordi trae os dous: o dúo «Per te ho io nel core» (tomado de Il Flaminio, páx. 46) e o final orixinal de 1733 «Contento tu sarai» (páx. 53). Aquí vai o texto do final, de memoria: compróbao coa partitura e engade o do dúo.",refs:rServa,
+   orixinal:`SERPINA. Contento tu sarai,
+avrai amor per me?
+UBERTO. So che contento è il core
+e amore avrò per te.
+SERPINA. Di' pur la verità.
+UBERTO. Quest'è la verità.
+SERPINA. Oh Dio! mi par che no.
+UBERTO. Non dubitare, oh! no.
+SERPINA. Oh sposo grazioso!
+UBERTO. Diletta mia sposa!
+A DÚO. Così mi fai goder.`,
+   traducion:`SERPINA. Estarás contento,
+terasme amor?
+UBERTO. Sei que o corazón está contento
+e que che hei ter amor.
+SERPINA. Di a verdade.
+UBERTO. Esta é a verdade.
+SERPINA. Ai Deus! paréceme que non.
+UBERTO. Non dubides, ai! non.
+SERPINA. Oh esposo encantador!
+UBERTO. Miña esposa querida!
+A DÚO. Así me fas gozar.`}),
+
+  obra("opera","Or dove fuggo io mai? – Ah! per sempre io ti perdei","I puritani","Vincenzo Bellini","Riccardo","Italiano",{contexto:"Recitativo e cavatina. Acto I. Riccardo acaba de saber que Elvira, que lle fora prometida, casará con Arturo. Segue a cabaletta «Bel sogno beato».",
+   refs:[y("igie67bOR0g","Carlos Álvarez, Viena 2015","Recitativo, aria e cabaletta completos"),y("3rPCx7klTbs","Ludovic Tézier","Subtítulos en castelán"),y("JrbWb0rJHf0","Franco Vassallo","Subtítulos en castelán"),y("LaGmQAVDACQ","Henry Wright, con piano","Referencia para ensaiar con pianista")],
+   orixinal:`Or dove fuggo io mai? dove mai celo
+gli orrendi affanni miei? Come quei canti
+mi risuonano all'alma amari pianti!
+O Elvira, o mio sospir soave,
+per sempre io ti perdei!
+Senza speme ed amor, in questa vita
+or che rimane a me?
+
+Ah! per sempre io ti perdei,
+fior d'amore, o mia speranza;
+ah! la vita che m'avanza
+sarà piena di dolor!
+
+Quando errai per anni ed anni
+in poter della ventura,
+io sfidai sciagura e affanni
+nella speme del tuo amor.`,
+   traducion:`Onde fuxo eu agora? onde agocho
+os meus horrendos afáns? Como eses cantos
+me resoan na alma coma prantos amargos!
+Oh Elvira, oh meu doce suspiro,
+perdinte para sempre!
+Sen esperanza nin amor, nesta vida
+que me queda agora?
+
+Ah! perdinte para sempre,
+flor de amor, oh miña esperanza;
+ah! a vida que me queda
+estará chea de dor!
+
+Cando errei anos e anos
+á mercé da fortuna,
+desafiei desgrazas e afáns
+coa esperanza do teu amor.`}),
+  obra("opera","Votre toast","Carmen","Georges Bizet","Escamillo","Francés",{contexto:"Couplets do toreador. Acto II, na taberna de Lillas Pastia. Escamillo entra triunfante e canta para impresionar a Carmen. Fa menor, retrouso en Fa maior; do Si bemol 2 ao Fa 4.",
+   refs:[y("z506TNgjsEQ","Yuri Mazurok",""),y("WNEVxpTqiR8","Gravación de estudio (Warner Classics)","Con coro e solistas"),y("g2ULycjl_g0","Andrei Kymach",""),y("2rTbc1PKGo0","Jérôme Boutillier, Chorégies d'Orange","Dicción francesa nativa"),y("6LZZCNzKv-g","Stefan Unterleithner, con piano",""),w("https://www.opera-arias.com/bizet/carmen/votre-toast-(toreador-song)/","Texto e tradución ao inglés (opera-arias.com)","")],
+   orixinal:`Votre toast, je peux vous le rendre,
+señors, señors, car avec les soldats
+oui, les toréros peuvent s'entendre;
+pour plaisirs, pour plaisirs, ils ont les combats!
+
+Le cirque est plein, c'est jour de fête!
+Le cirque est plein du haut en bas;
+les spectateurs, perdant la tête,
+les spectateurs s'interpellent à grand fracas!
+
+Apostrophes, cris et tapage
+poussés jusques à la fureur!
+Car c'est la fête du courage!
+C'est la fête des gens de cœur!
+Allons! en garde! allons! allons! ah!
+
+Toréador, en garde! Toréador! Toréador!
+Et songe bien, oui, songe en combattant
+qu'un œil noir te regarde
+et que l'amour t'attend,
+Toréador, l'amour, l'amour t'attend!
+
+Tout d'un coup, on fait silence,
+on fait silence... ah! que se passe-t-il?
+Plus de cris, c'est l'instant!
+Le taureau s'élance en bondissant hors du toril!
+
+Il s'élance! Il entre, il frappe!...
+Un cheval roule, entraînant un picador.
+«Ah! bravo! Toro!» hurle la foule.
+Le taureau va... il vient... il vient et frappe encor!
+
+En secouant ses banderilles,
+plein de fureur, il court!
+Le cirque est plein de sang!
+On se sauve... on franchit les grilles!
+C'est ton tour maintenant!
+Allons! en garde! allons! allons! ah!`,
+   traducion:`O voso brinde, pódovolo devolver,
+señores, señores, porque cos soldados,
+si, os toureiros poden entenderse;
+por pracer, por pracer, teñen os combates!
+
+A praza está chea, é día de festa!
+A praza está chea de arriba abaixo;
+os espectadores, perdendo a cabeza,
+os espectadores berran uns aos outros con gran estrondo!
+
+Apóstrofes, berros e balbordo
+levados ata o furor!
+Porque é a festa da coraxe!
+É a festa da xente de corazón!
+Veña! en garda! veña! veña! ah!
+
+Toureiro, en garda! Toureiro! Toureiro!
+E pensa ben, si, pensa mentres loitas
+que un ollo negro te mira
+e que o amor te agarda,
+toureiro, o amor, o amor agárdate!
+
+De súpeto faise silencio,
+faise silencio... ah! que pasa?
+Xa non hai berros, é o momento!
+O touro lánzase brincando fóra do toril!
+
+Lánzase! Entra, bate!...
+Un cabalo roda, arrastrando un picador.
+«Ah! bravo! Touro!» brama a xente.
+O touro vai... vén... vén e bate outra vez!
+
+Sacudindo as súas banderillas,
+cheo de furor, corre!
+A praza está chea de sangue!
+A xente foxe... salta as barreiras!
+Agora tócache a ti!
+Veña! en garda! veña! veña! ah!`}),
+  obra("opera","Bella siccome un angelo","Don Pasquale","Gaetano Donizetti","Malatesta","Italiano",{contexto:"Acto I. Malatesta descríbelle a Don Pasquale a noiva ideal (a súa suposta irmá, en realidade Norina). Todo é engado: canta con encanto de vendedor.",
+   refs:[y("SaSPGqNhGL0","Leo Nucci, dir. Muti (Warner Classics)","Gravación de estudio, con Bruscantini"),y("O43utMcPt_E","José Julián Frontal, Teatro Real 2004",""),y("-fx_vkT-Xys","Florian Sempey",""),y("89geAVNSaiU","Igor Golovatenko, 2018","")],
+   orixinal:`Bella siccome un angelo
+in terra pellegrino,
+fresca siccome il giglio
+che s'apre sul mattino,
+occhio che parla e ride,
+sguardo che i cor conquide,
+chioma che vince l'ebano,
+sorriso incantator.
+
+Alma innocente, ingenua,
+che sé medesma ignora,
+modestia impareggiabile,
+bontà che v'innamora.
+Ai miseri pietosa,
+gentil, dolce, amorosa,
+il ciel l'ha fatta nascere
+per far beato un cor.`,
+   traducion:`Fermosa coma un anxo
+peregrino na terra,
+fresca coma o lirio
+que se abre pola mañá,
+ollo que fala e ri,
+ollada que conquista os corazóns,
+cabeleira que vence o ébano,
+sorriso encantador.
+
+Alma inocente, inxenua,
+que se ignora a si mesma,
+modestia sen par,
+bondade que namora.
+Compasiva cos desgrazados,
+xentil, doce, amorosa,
+o ceo fíxoa nacer
+para facer feliz un corazón.`}),
+  obra("opera","Voilà donc la terrible cité","Thaïs","Jules Massenet","Athanaël","Francés",{contexto:"Acto I, cadro segundo. O monxe Athanaël chega a Alexandría, a cidade onde naceu, para converter a Thaïs. Odio e fascinación á vez.",
+   refs:[y("WMcDuPiqGIo","Gérard Souzay","Referencia de dicción francesa"),y("8kl5PE_vdJ0","Ludovic Tézier, gala dos 350 anos da Ópera de París",""),y("A0ovxWkPIuw","Étienne Dupuis, con piano, Lyon 2026",""),y("syT0kb10O4A","Darian Anderson Worrell, con piano, Mozarteum",""),w("https://www.opera-arias.com/massenet/thais/voila-donc-la-terrible-cite/","Texto e vídeo (opera-arias.com)","")],
+   orixinal:`Voilà donc la terrible cité!
+Alexandrie! Alexandrie!
+Où je suis né dans le péché;
+l'air brillant où j'ai respiré
+l'affreux parfum de la luxure!
+
+Voilà la mer voluptueuse
+où j'écoutais chanter la sirène aux yeux d'or!
+Oui, voilà mon berceau selon la chair,
+Alexandrie! Ô ma patrie!
+Mon berceau, ma patrie!
+
+De ton amour j'ai détourné mon cœur.
+Pour ta richesse, je te hais!
+Pour ta science et ta beauté, je te hais!
+Et maintenant je te maudis
+comme un temple hanté par les esprits impurs!
+
+Venez! Anges du ciel! Souffles de Dieu!
+Parfumez, du battement de vos ailes,
+l'air corrompu qui va m'environner!`,
+   traducion:`Velaí, pois, a terrible cidade!
+Alexandría! Alexandría!
+Onde nacín no pecado;
+o aire brillante onde respirei
+o horrible perfume da luxuria!
+
+Velaí o mar voluptuoso
+onde eu escoitaba cantar a serea de ollos de ouro!
+Si, velaí o meu berce segundo a carne,
+Alexandría! Oh miña patria!
+Meu berce, miña patria!
+
+Do teu amor afastei o meu corazón.
+Pola túa riqueza, ódiote!
+Pola túa ciencia e a túa beleza, ódiote!
+E agora maldígote
+coma un templo habitado polos espíritos impuros!
+
+Vinde! Anxos do ceo! Alentos de Deus!
+Perfumade, co bater das vosas ás,
+o aire corrompido que me vai rodear!`}),
+  obra("opera","Largo al factotum","Il barbiere di Siviglia","Gioachino Rossini","Figaro","Italiano",{contexto:"Cavatina de saída de Figaro. Acto I. Do maior, 6/8; do Re 3 ao Sol 4 (La 4 opcional), tesitura moi aguda. O reto é a dicción no silabato final.",
+   refs:[y("3hlHT7RxlEk","Tito Gobbi",""),y("hmtBl7sqDgo","Ettore Bastianini, RAI 1962","Coa letra en italiano e inglés na pantalla"),y("zwg6SFAsn9s","Leo Nucci, Teatro Regio de Parma",""),y("x9fNzkEY9Ko","Vito Priante, Royal Opera","")],
+   orixinal:`Largo al factotum della città.
+Presto a bottega, ché l'alba è già.
+Ah, che bel vivere, che bel piacere
+per un barbiere di qualità!
+
+Ah, bravo Figaro! Bravo, bravissimo!
+Fortunatissimo per verità!
+
+Pronto a far tutto, la notte e il giorno
+sempre d'intorno in giro sta.
+Miglior cuccagna per un barbiere,
+vita più nobile, no, non si dà.
+
+Rasori e pettini, lancette e forbici,
+al mio comando tutto qui sta.
+V'è la risorsa, poi, del mestiere
+colla donnetta... col cavaliere...
+
+Tutti mi chiedono, tutti mi vogliono,
+donne, ragazzi, vecchi, fanciulle:
+Qua la parrucca... Presto la barba...
+Qua la sanguigna... Presto il biglietto...
+
+Figaro! Figaro! Figaro!
+Ahimè, che furia! Ahimè, che folla!
+Uno alla volta, per carità!
+Figaro! Son qua.
+Ehi, Figaro! Son qua.
+Figaro qua, Figaro là,
+Figaro su, Figaro giù.
+
+Pronto prontissimo son come il fulmine:
+sono il factotum della città.
+Ah, bravo Figaro! Bravo, bravissimo;
+a te fortuna non mancherà.`,
+   traducion:`Paso ao factótum da cidade.
+Axiña á tenda, que xa é o abrente.
+Ah, que bo vivir, que bo pracer
+para un barbeiro de calidade!
+
+Ah, bravo Fígaro! Bravo, bravísimo!
+Afortunadísimo, de verdade!
+
+Disposto a todo, de noite e de día
+sempre anda arredor, dando voltas.
+Mellor choio para un barbeiro,
+vida máis nobre, non, non a hai.
+
+Navallas e peites, lancetas e tesoiras,
+ao meu mando todo está aquí.
+E logo está o recurso do oficio
+coa mociña... co cabaleiro...
+
+Todos me chaman, todos me queren,
+mulleres, rapaces, vellos, rapazas:
+Aquí a perruca... Axiña a barba...
+Aquí a sangría... Axiña o billete...
+
+Fígaro! Fígaro! Fígaro!
+Ai de min, que furia! Ai, que xentío!
+Un de cada vez, por caridade!
+Fígaro! Aquí estou.
+Eh, Fígaro! Aquí estou.
+Fígaro aquí, Fígaro alá,
+Fígaro arriba, Fígaro abaixo.
+
+Listo, listísimo, son coma o raio:
+son o factótum da cidade.
+Ah, bravo Fígaro! Bravo, bravísimo;
+a ti a fortuna non che ha faltar.`}),
+
+  obra("zarzuela","Aquí neste sitio, sitio","Maruxa","Amadeo Vives","Pablo","Castelán / galego",{contexto:"Nocturno de Pablo. Acto II, despois da treboada. Rufo foi buscar a Maruxa e Pablo agarda por ela ás agachadas, cantando o seu amor. Libreto de Luis Pascual Frutos (1914). Non teño o texto de memoria con seguridade: cópiao da ligazón dos cantables.",
+   refs:[w("https://atodazarzuela.blogspot.com/2013/11/maruxa-cantables.html","Cantables completos de Maruxa (A Toda Zarzuela)","Busca «Nocturno de Pablo»"),w("https://gl.wikipedia.org/wiki/Maruxa_(Vives)","Argumento de Maruxa (Galipedia)",""),w("https://liberliber.it/autori/autori-v/amadeo-roig-vives/maruxa/","Gravación histórica completa (Liber Liber)","Manuel Ausensi como Pablo, dir. Ataúlfo Argenta")]}),
+  obra("zarzuela","Romanza de Xosé","Non chores, Sabeliña","Gustavo Freire","Xosé","Galego",{contexto:"Acto III. Primeira zarzuela galega (Lugo, 1943), libreto de Xosé Trapero Pardo. Texto con dereitos de autor: pégao ti dende a partitura.",
+   refs:[w("https://www.dosacordes.es/web/producto/ars-gallaeciae-musicae-anon-chores-sabeliaa-zarzuela-galega/","Edición da partitura (Dos Acordes / AGADIC)","Canto e piano e partitura de orquestra"),w("http://koharbgalicia.xercode.es/cgi-bin/koha/opac-detail.pl?biblionumber=1046107","CD de Clave Records (2009) na Rede de Bibliotecas de Galicia","Conxunto vocal Lugh, Orquestra Clásica de Xove; a romanza é a pista 16")]}),
+
+  obra("concert","Pronta io son","Don Pasquale","Gaetano Donizetti","Malatesta, con Norina","Italiano",{contexto:"Dúo que pecha o acto I. Malatesta ensínalle a Norina o papel de «Sofronia», a moza inxenua coa que enganarán a Don Pasquale. Texto de memoria e abreviado nas repeticións: compróbao coa partitura.",
+   refs:[y("w0OtZ6rfetw","Mirella Freni e Leo Nucci, dir. Muti","Gravación de estudio"),y("2z25UOM0GDE","Enedina Lloris e Bruno Pola, Madrid 1986",""),y("e-JrDIw1Vx4","Ewa Tracz e Szymon Komasa",""),y("opYfXW7Dc14","Bakanova e Polinelli, NCPA 2014","Escena completa dende o recitativo"),y("JpomTPEqQ0o","Popritkin e Dakwar","Con tradución completa ao inglés na pantalla"),w("https://www.opera-arias.com/donizetti/don-pasquale/pronto-io-son/","Texto completo (opera-arias.com)","")],
+   orixinal:`NORINA. Pronta io son; purch'io non manchi
+all'amor del caro bene,
+farò imbrogli, farò scene,
+so ben io quel ch'ho da far.
+
+MALATESTA. Voi sapete se d'Ernesto
+sono amico, e ben gli voglio;
+solo tende il nostro imbroglio
+Don Pasquale a corbellar.
+
+NORINA. Siamo intesi; prendo impegno.
+MALATESTA. Io la parte ecco v'insegno.
+NORINA. Mi volete fiera? Mi volete mesta?
+MALATESTA. No, la parte non è questa.
+NORINA. Ho da pianger? Ho da gridare?
+MALATESTA. No, la parte non è questa.
+State un poco ad ascoltar:
+convien far la semplicetta.
+NORINA. Posso in questo dar lezione.
+«Mi vergogno... son zitella...
+Grazie... serva... signor sì.»
+MALATESTA. Brava, brava, bricconcella!
+Va benissimo così.
+
+NORINA. Vado, corro al gran cimento,
+pieno ho il core d'ardimento.
+A quel vecchio, affé, la testa
+questa volta ha da girar.
+
+MALATESTA. Poco pensa Don Pasquale
+che boccon di temporale
+si prepara in questo punto
+sul suo capo a rovesciar.`,
+   traducion:`NORINA. Estou lista; con tal de non faltar
+ao amor do meu ben querido,
+farei enredos, farei escenas,
+ben sei eu o que teño que facer.
+
+MALATESTA. Vós sabedes que de Ernesto
+son amigo, e quérolle ben;
+o noso enredo só pretende
+burlarse de Don Pasquale.
+
+NORINA. Estamos de acordo; comprométome.
+MALATESTA. Velaquí vos ensino o papel.
+NORINA. Querédesme fera? Querédesme triste?
+MALATESTA. Non, o papel non é ese.
+NORINA. Teño que chorar? Teño que berrar?
+MALATESTA. Non, o papel non é ese.
+Escoitade un pouco:
+convén facerse a inxenua.
+NORINA. Niso podo dar leccións.
+«Dáme vergoña... son solteira...
+Grazas... servidora... si, señor.»
+MALATESTA. Brava, brava, pillabana!
+Así vai moi ben.
+
+NORINA. Vou, corro á gran proba,
+teño o corazón cheo de afouteza.
+A ese vello, abofé, a cabeza
+esta vez halle dar voltas.
+
+MALATESTA. Pouco pensa Don Pasquale
+que boa treboada
+se prepara neste intre
+para lle caer enriba.`}),
+  obra("concert","So muss allein ich bleiben","Die Fledermaus","Johann Strauss II","Eisenstein, con Rosalinde e Adele","Alemán",{contexto:"Terceto núm. 4. Acto I. Despedida fingida: Eisenstein di que vai ao cárcere pero vai á festa de Orlofsky, e todos choran con bágoas de crocodilo antes de estoupar no «O je, o je». Só teño segura a parte de Rosalinde: completa a de Eisenstein coa partitura.",
+   refs:[y("R3crmJQJR6c","Janowitz, Holm e Wächter, dir. Karl Böhm","Filharmónica de Viena"),y("QBeBQeMxxp0","Julia Varady e Lucia Popp (Universal)","Gravación de estudio"),y("lBra-kX51g0","Glyndebourne 2003","Con subtítulos en inglés"),y("_giq-6JaMmU","Wiener Festwochen","Versión escénica vienesa")],
+   orixinal:`ROSALINDE. So muss allein ich bleiben
+acht Tage ohne dich?
+Wie soll ich dir beschreiben
+mein Leid so fürchterlich?
+Wie werd' ich es ertragen,
+dass mich mein Mann verließ?
+Wem soll mein Leid ich klagen?
+O Gott, wie rührt mich dies!
+
+TODOS. O je, o je, wie rührt mich dies!
+
+ROSALINDE. Ich werde dein gedenken
+des Morgens beim Kaffee,
+wenn ich dir ein will schenken,
+die leere Tasse seh',
+kann keinen Gruß dir winken;
+aus Jammer werd' ich g'wiss
+ihn schwarz und bitter trinken, ach!`,
+   traducion:`ROSALINDE. Así que teño que quedar soa
+oito días sen ti?
+Como che hei describir
+a miña pena tan terrible?
+Como o vou soportar,
+que o meu home me deixase?
+A quen lle vou chorar a miña pena?
+Ai Deus, como me conmove isto!
+
+TODOS. Ai, ai, como me conmove isto!
+
+ROSALINDE. Heime lembrar de ti
+pola mañá, no café,
+cando che queira servir
+e vexa a cunca baleira,
+sen poder mandarche un saúdo;
+de pura mágoa, seguro
+que o tomo negro e amargo, ai!`})
+  ];
+  lista.forEach(function(o){if(AFI[o.titulo])o.pronuncia=AFI[o.titulo];});
+  return lista;
+}
+
+/* Pon ao día un caderno gardado cunha versión anterior sen tocar o que escribiu o usuario */
+function porAoDia(d){
+  if((d.v||1)>=2)return d;
+  var novas=semente();
+  d.obras=d.obras.filter(function(o){return !(o.titulo==="12 canciones populares"&&!o.orixinal&&!o.refs.length&&!o.sesions.length);});
+  novas.forEach(function(s){
+    var e=null;
+    d.obras.forEach(function(o){if(o.titulo.toLowerCase()===s.titulo.toLowerCase())e=o;});
+    if(!e){d.obras.push(s);return;}
+    ["obra","autor","idioma"].forEach(function(k){if(!e[k])e[k]=s[k];});
+    if(s.personaxe&&(!e.personaxe||e.personaxe==="Uberto"&&s.personaxe!=="Uberto"))e.personaxe=s.personaxe;
+    if(s.contexto&&(!e.contexto||e.contexto.length<s.contexto.length&&s.contexto.indexOf(e.contexto.replace(/\.$/,""))===0||/^(Aria|Recitativo|Dúo|Acto|Couplets|Cavatina|Terceto)/.test(e.contexto)))e.contexto=s.contexto;
+    if(!e.orixinal&&!e.traducion){e.orixinal=s.orixinal;e.traducion=s.traducion;}
+    s.refs.forEach(function(r){if(!e.refs.some(function(x){return x.url===r.url;}))e.refs.push(r);});
+  });
+  d.v=2;return d;
+}
+
+/* ---------- Partituras: os PDF gárdanse en IndexedDB neste dispositivo ---------- */
+var bd=null;
+function abreBD(){return new Promise(function(res,rej){
+  if(bd)return res(bd);
+  try{var r=indexedDB.open("caderno-canto",1);
+    r.onupgradeneeded=function(){r.result.createObjectStore("pdf");};
+    r.onsuccess=function(){bd=r.result;res(bd);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
+function bdOp(modo,fn){return abreBD().then(function(b){return new Promise(function(res,rej){
+  var t=b.transaction("pdf",modo),q=fn(t.objectStore("pdf"));
+  t.oncomplete=function(){res(q&&q.result);};t.onerror=t.onabort=function(){rej(t.error);};});});}
+function tam(n){return n>1048576?(n/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(n/1024))+" kB";}
+function pintaPdf(o){
+  var l=o.pdfs||[],h='';
+  if(o.partituras&&o.partituras.length){
+    h+='<ul class="lista">'+o.partituras.map(function(f,i){return '<li><div>'+esc(f)+'<small>En liña, dende '+esc(datos.pdfBase)+'. Gárdase neste dispositivo a primeira vez.</small></div><button class="btn sec" style="padding:.4rem .8rem" data-act="ver-url" data-i="'+i+'">Ver</button></li>';}).join("")+'</ul>';
+  }
+  if(l.length)h+='<ul class="lista">'+l.map(function(f,i){
+    return '<li><div>'+esc(f.nome)+'<small>'+tam(f.tam)+'</small></div><button class="btn sec" style="padding:.4rem .8rem" data-act="ver-pdf" data-i="'+i+'">Ver</button><button class="x" data-act="del-pdf" data-i="'+i+'">Quitar</button></li>';}).join("")+'</ul>';
+  else h+='<p class="axuda">Aínda non hai partitura. Adxunta o PDF e poderás vela aquí mesmo, páxina a páxina.</p>';
+  h+='<label class="btn subir">Adxuntar PDF<input type="file" accept="application/pdf,.pdf" multiple data-pdfin="1"></label><p id="msgPdf" class="aviso"></p>'+
+    '<p class="axuda">O PDF gárdase só neste dispositivo e neste navegador; non viaxa na exportación.</p>';
+  return h;
+}
+function subePdfs(o,files){
+  var msg=document.getElementById("msgPdf"),cola=Array.prototype.slice.call(files);
+  function seguinte(){
+    var f=cola.shift();if(!f){gardar();pinta();return;}
+    var fr=new FileReader();
+    fr.onload=function(){
+      var id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      bdOp("readwrite",function(st){return st.put(fr.result,id);}).then(function(){
+        o.pdfs=o.pdfs||[];o.pdfs.push({id:id,nome:f.name,tam:f.size});seguinte();
+      },function(){if(msg)msg.textContent="Non se puido gardar «"+f.name+"». Pode que o navegador non teña espazo ou estea en modo privado.";});
+    };
+    fr.onerror=function(){if(msg)msg.textContent="Non se puido ler «"+f.name+"».";};
+    fr.readAsArrayBuffer(f);
+  }
+  seguinte();
+}
+/* Anotacións a man alzada, gardadas neste navegador por PDF e páxina */
+var anot={on:false,cor:"#c0392b",cores:["#c0392b","#2166ac","#1b7a3d","#111111"],pdf:null,ult:null};
+function anotClave(){return "caderno-canto-anot:"+anot.pdf;}
+/* Estrutura: {capas:[{nome,on,paxs:{n:[trazos]}}],activa:0} */
+function anotTodo(){
+  var d=null;try{d=JSON.parse(localStorage.getItem(anotClave()));}catch(e){}
+  if(!d)d={capas:[{nome:"Capa 1",on:true,paxs:{}}],activa:0};
+  else if(!d.capas)d={capas:[{nome:"Capa 1",on:true,paxs:d}],activa:0};
+  return d;
+}
+function anotGardaTodo(d){try{localStorage.setItem(anotClave(),JSON.stringify(d));}catch(e){}}
+/* Trazos da capa activa dunha páxina */
+function anotCarga(){var d=anotTodo();return d.capas[d.activa].paxs;}
+function anotGarda(paxs){var d=anotTodo();d.capas[d.activa].paxs=paxs;anotGardaTodo(d);}
+/* Trazos visibles (todas as capas activas) para debuxar */
+function anotVis(n){var d=anotTodo(),l=[];d.capas.forEach(function(c){if(c.on)l=l.concat(c.paxs[n]||[]);});return l;}
+function pintaCapas(){
+  var d=anotTodo(),sel=document.getElementById("selCapa");if(!sel)return;
+  sel.innerHTML=d.capas.map(function(c,i){return '<option value="'+i+'"'+(i===d.activa?" selected":"")+'>'+esc(c.nome)+(c.on?"":" (oculta)")+'</option>';}).join("");
+  var bv=document.getElementById("btnCapaVer");if(bv)bv.classList.toggle("on",!d.capas[d.activa].on);
+}
+function anotRedebuxaTodo(){var ws=document.querySelectorAll("#paxinas .pax");for(var i=0;i<ws.length;i++){var c=ws[i].querySelector("canvas.an");if(c)anotDebuxa(c,anotVis(i+1));}}
+function anotDebuxa(c,tr){
+  var g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.lineCap="round";g.lineJoin="round";
+  (tr||[]).forEach(function(t){g.strokeStyle=t.c;g.lineWidth=Math.max(2,c.width*0.004);g.beginPath();
+    t.p.forEach(function(q,i){var x=q[0]*c.width,y=q[1]*c.height;i?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});
+}
+function anotPrepara(wrap,n){
+  var base=wrap.querySelector("canvas:not(.an)"),c=document.createElement("canvas");
+  c.className="an";c.width=base.width;c.height=base.height;wrap.appendChild(c);
+  anotDebuxa(c,anotVis(n));
+  var tr=null;
+  function pos(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];}
+  c.addEventListener("pointerdown",function(e){if(!anot.on)return;e.preventDefault();c.setPointerCapture(e.pointerId);tr={c:anot.cor,p:[pos(e)]};});
+  c.addEventListener("pointermove",function(e){if(!tr)return;e.preventDefault();tr.p.push(pos(e));anotDebuxa(c,anotVis(n).concat([tr]));});
+  function fin(){if(!tr)return;var dd=anotCarga();dd[n]=(dd[n]||[]).concat([tr]);anotGarda(dd);anot.ult=n;anotDebuxa(c,anotVis(n));tr=null;}
+  c.addEventListener("pointerup",fin);c.addEventListener("pointercancel",fin);
+}
+function anotRedebuxa(n){var ws=document.querySelectorAll("#paxinas .pax");if(ws[n-1]){var c=ws[n-1].querySelector("canvas.an");if(c)anotDebuxa(c,anotVis(n));}}
+function anotVisible(){var ws=document.querySelectorAll("#paxinas .pax"),px=document.getElementById("paxinas"),mid=px.scrollTop+px.clientHeight/2;
+  for(var i=0;i<ws.length;i++){if(ws[i].offsetTop+ws[i].offsetHeight>mid)return i+1;}return ws.length;}
+var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/",visorQuenda=0,visorZoom=1;
+function cargaScript(src){return new Promise(function(res,rej){var e=document.createElement("script");e.src=src;e.onload=res;e.onerror=function(){rej(new Error("script"));};document.head.appendChild(e);});}
+function preparaPdfjs(){
+  if(window.pdfjsLib)return Promise.resolve();
+  return cargaScript(PDFJS+"pdf.min.js").then(function(){return cargaScript(PDFJS+"pdf.worker.min.js");})
+    .then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";});
+}
+function aplicaZoom(){var cs=document.querySelectorAll("#paxinas canvas:not(.an)");for(var i=0;i<cs.length;i++)cs[i].style.width=(visorZoom*100)+"%";}
+function abreVisor(f){
+  if(f.url&&!f.id)f.id="u:"+f.url;
+  var v=document.getElementById("visor"),px=document.getElementById("paxinas"),quenda=++visorQuenda;
+  visorZoom=1;anot.pdf=f.id;anot.on=false;anot.ult=null;document.getElementById("btnAnot").classList.remove("on");v.classList.remove("anot");pintaCapas();
+  document.getElementById("visorTit").textContent=f.nome;px.innerHTML='<p>A abrir a partitura…</p>';
+  v.classList.add("on");document.body.style.overflow="hidden";
+  var datosPdf=null;
+  bdOp("readonly",function(st){return st.get(f.id);}).then(function(buf){
+    if(buf)return buf;
+    if(!f.url)throw new Error("falta");
+    px.innerHTML='<p>A descargar a partitura…</p>';
+    return fetch(f.url).then(function(r){if(!r.ok)throw new Error("rede");return r.arrayBuffer();}).then(function(ab){
+      bdOp("readwrite",function(st){return st.put(ab,f.id);}).catch(function(){});return ab;});
+  }).then(function(buf){
+    datosPdf=buf;return preparaPdfjs();
+  }).then(function(){return window.pdfjsLib.getDocument({data:new Uint8Array(datosPdf.slice(0))}).promise;
+  }).then(function(doc){
+    if(quenda!==visorQuenda)return;
+    px.innerHTML="";
+    var ancho=Math.min(2000,Math.max(600,px.clientWidth*Math.min(2,window.devicePixelRatio||1)));
+    function pax(n){
+      if(n>doc.numPages||quenda!==visorQuenda)return;
+      return doc.getPage(n).then(function(pg){
+        var v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:ancho/v1.width}),c=document.createElement("canvas"),wrap=document.createElement("div");
+        c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=(visorZoom*100)+"%";c.setAttribute("aria-label","Páxina "+n+" de "+doc.numPages);
+        wrap.className="pax";wrap.appendChild(c);px.appendChild(wrap);
+        return pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise.then(function(){anotPrepara(wrap,n);});
+      }).then(function(){return pax(n+1);});
+    }
+    return pax(1);
+  }).catch(function(e){
+    if(quenda!==visorQuenda)return;
+    if(e&&e.message==="falta"){px.innerHTML='<p>Este PDF non está neste dispositivo. Adxúntao de novo aquí.</p>';return;}
+    if(e&&e.message==="rede"){px.innerHTML='<p>Non se puido descargar «'+esc(f.url)+'». Funciona cando a app e a carpeta «'+esc(datos.pdfBase)+'» están no mesmo sitio (por exemplo, en Vercel). Aquí, en Claude, adxunta o PDF a man.</p>';return;}
+    var h='<p>Non se puido debuxar a partitura dentro da app.';
+    try{if(datosPdf){h+=' <a target="_blank" rel="noopener" href="'+URL.createObjectURL(new Blob([datosPdf],{type:"application/pdf"}))+'">Abrila noutra lapela</a>.';}}catch(e2){}
+    px.innerHTML=h+'</p>';
+  });
+}
+function pechaVisor(){visorQuenda++;document.getElementById("visor").classList.remove("on");document.getElementById("paxinas").innerHTML="";document.body.style.overflow="";}
+
+var NOMES=["Do","Do♯","Re","Mi♭","Mi","Fa","Fa♯","Sol","La♭","La","Si♭","Si"];
+function pintaTon(o){
+  var h='<h3 style="margin-top:0">Dar o ton</h3><p class="axuda">Do Fa 2 ao La 4. Toca unha tecla.</p>'+pianiño(41,69);
+  h+='<h3>Metrónomo</h3><div class="pulso"><output id="bpmOut">'+(o.bpm||80)+'</output>'+
+    '<input id="bpm" type="range" min="40" max="200" value="'+(o.bpm||80)+'" aria-label="Pulsacións por minuto">'+
+    '<button class="btn" data-act="metro" id="btnMetro">Iniciar</button><span class="luz" id="luz"></span></div>'+
+    '<p class="axuda">O tempo queda gardado nesta obra, para retomar onde o deixaches.</p>';
+  return h;
+}
+function pianiño(a,b){
+  var negras={1:1,3:1,6:1,8:1,10:1},brancas=[];for(var m=a;m<=b;m++)if(!negras[m%12])brancas.push(m);
+  var W=100/brancas.length,h='<div class="piano" style="height:9rem">';
+  brancas.forEach(function(m,i){var n=NOMES[m%12],oct=Math.floor(m/12)-1;
+    h+='<button class="tb" data-act="nota" data-m="'+m+'" style="left:'+(i*W)+'%;width:'+W+'%" aria-label="'+n+oct+'"><span>'+(n==="Do"||n==="Fa"?n+oct:"")+'</span></button>';});
+  brancas.forEach(function(m,i){var s=m+1;if(s>b||!negras[s%12])return;
+    h+='<button class="tn" data-act="nota" data-m="'+s+'" style="left:'+((i+1)*W-W*.3)+'%;width:'+(W*.6)+'%" aria-label="'+NOMES[s%12]+(Math.floor(s/12)-1)+'"></button>';});
+  return h+'</div>';
+}
+var ac=null,metro=null;
+function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac;}
+function soa(freq,dur,tipo,vol){
+  try{var a=audio(),os=a.createOscillator(),g=a.createGain(),t=a.currentTime;
+    os.type=tipo||"triangle";os.frequency.value=freq;g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol||.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    os.connect(g);g.connect(a.destination);os.start(t);os.stop(t+dur+.05);}catch(e){}
+}
+function paraMetro(){if(metro){clearInterval(metro);metro=null;}}
+function arrincaMetro(bpm){
+  paraMetro();
+  function tic(){soa(1200,.06,"square",.25);var l=document.getElementById("luz");if(l){l.classList.add("on");setTimeout(function(){l.classList.remove("on");},90);}}
+  tic();metro=setInterval(tic,60000/bpm);
+}
+
+function v3(d){if(!d.horario)d.horario={};if(!d.horario.clases)d.horario.clases=clasesBase();delete d.horario.ocos;d.v=Math.max(d.v||1,3);return d;}
+function v4(d){
+  if((d.v||1)>=4)return d;
+  d.obras.forEach(function(o){
+    o.pdfs=o.pdfs||[];var t=AFI[o.titulo];
+    if(t&&!o.pronuncia&&(o.orixinal||"").split("\n").length===t.split("\n").length)o.pronuncia=t;});
+  d.v=4;return d;
+}
+function v5(d){
+  d.obras.forEach(function(o){
+    var n=NUMS[o.titulo];if(n&&!o.num){o.num=n[0];o.orde=n[1];}
+    if(o.num===undefined)o.num="";if(o.orde===undefined)o.orde=99;if(o.ataOnde===undefined)o.ataOnde="";
+    if(o.fases&&(o.fases.solf||o.fases.mem)&&o.fases.lect===undefined)o.fases.lect=true;
+    o.refs.forEach(function(r){if(!r.tempos)r.tempos={};});
+    if(!o.contexto&&CTXMOM[o.titulo])o.contexto=CTXMOM[o.titulo];
+  });
+  delete d.plan;d.sesions=d.sesions||[];d.ctx=d.ctx||{};d.ui=d.ui||{};d.v=5;return d;
+}
+var PART={"Bonita rama de sauce":["guastavino-01-bonita-rama-de-sauce.pdf"],"El sampedrino":["guastavino-02-el-sampedrino.pdf"],"Los desencuentros":["guastavino-03-los-desencuentros.pdf"],
+ "Quisiera ser por un rato":["guastavino-04-quisiera-ser-por-un-rato.pdf"],"Vidala del secadal":["guastavino-05-vidala-del-secadal.pdf"],"Pampamapa":["guastavino-06-pampamapa.pdf"],
+ "Abismo de sed":["guastavino-07-abismo-de-sed.pdf"],"Pampa sola":["guastavino-08-pampa-sola.pdf"],"El forastero":["guastavino-09-el-forastero.pdf"],"La siempre viva":["guastavino-10-la-siempre-viva.pdf"],
+ "Hermano":["guastavino-11-hermano.pdf"],"Mi viña de Chapanay":["guastavino-12-mi-vina-de-chapanay.pdf"],
+ "Thus saith the Lord":["mesias-05-thus-saith-the-lord.pdf"],"But who may abide":["mesias-06a-but-who-may-abide.pdf"],"For behold, darkness shall cover the earth":["mesias-09-for-behold-darkness.pdf"],
+ "The people that walked in darkness":["mesias-10-the-people-that-walked.pdf"],"Thou art gone up on high":["mesias-32a-thou-art-gone-up-on-high.pdf"],"Why do the nations so furiously rage together?":["mesias-36-why-do-the-nations.pdf"],
+ "Behold, I tell you a mystery":["mesias-42-behold-i-tell-you-a-mystery.pdf"],"The trumpet shall sound":["mesias-43-the-trumpet-shall-sound.pdf"],
+ "Or dove fuggo io mai? – Ah! per sempre io ti perdei":["puritani-or-dove-fuggo-io-mai-ah-per-sempre.pdf"],"Votre toast":["carmen-votre-toast.pdf"],
+ "Bella siccome un angelo":["don-pasquale-bella-siccome-un-angelo-antoloxia.pdf","don-pasquale-bella-siccome-un-angelo-partitura-completa.pdf"],
+ "Voilà donc la terrible cité":["thais-voila-donc-la-terrible-cite.pdf"],"Largo al factotum":["barbiere-largo-al-factotum.pdf"],
+ "Aspettare e non venire":["serva-padrona-1-aspettare-e-non-venire-con-recitativo.pdf"],"Sempre in contrasti":["serva-padrona-2-sempre-in-contrasti-con-recitativo.pdf"],
+ "Lo conosco a quegli occhietti":["serva-padrona-4-lo-conosco-a-quegli-occhietti-con-recitativo.pdf"],"Son imbrogliato io già":["serva-padrona-6-son-imbrogliato-io-gia-con-recitativo.pdf"],
+ "Per te ho io nel core – Contento tu sarai":["serva-padrona-7-per-te-ho-nel-core-contento-tu-sarai.pdf"],
+ "Pronta io son":["don-pasquale-pronta-io-son-recitativo-e-duetto.pdf"],"So muss allein ich bleiben":["fledermaus-no-4-terzett-so-muss-allein-ich-bleiben.pdf"]};
+function v7(d){
+  if((d.v||1)>=7)return d;
+  d.obras.forEach(function(o){if(o.emoxis===undefined)o.emoxis="";if(!o.partituras||!o.partituras.length)o.partituras=(PART[o.titulo]||[]).slice();});
+  d.pdfBase=d.pdfBase||"partituras/";d.imaxes=d.imaxes||{};d.v=7;return d;
+}
+var CTXMOM={"Aquí neste sitio, sitio":"Nocturno de Pablo. Acto II, de noite, despois da treboada. Pablo agarda por Maruxa no lugar onde adoitan verse e cántalle o seu amor sen saber se volverá.",
+ "Romanza de Xosé":"Acto III. Escribe aquí o momento dramático da romanza cando o vexas na clase."};
+function v6(d){
+  if((d.v||1)>=6)return d;
+  d.obras.forEach(function(o){
+    if(o.titulo==="Dúo final"&&o.obra==="La serva padrona"){o.titulo="Per te ho io nel core – Contento tu sarai";if(/^O orixinal de 1733/.test(o.contexto||""))o.contexto="";}
+    var n=NUMS[o.titulo];if(n&&o.materia==="hist"){o.num=n[0];o.orde=n[1];}
+    if(o.titulo==="Per te ho io nel core – Contento tu sarai"&&!o.contexto)o.contexto="A edición Ricordi trae os dous: o dúo «Per te ho io nel core» (Il Flaminio, páx. 46) e o final orixinal «Contento tu sarai» (páx. 53).";
+  });
+  if(!d.obras.some(function(o){return o.titulo==="Thou art gone up on high";})){
+    var s=semente().filter(function(o){return o.titulo==="Thou art gone up on high";})[0];if(s){s.num="32a";s.orde=32;s.pronuncia=AFI[s.titulo]||"";d.obras.push(s);}}
+  d.v=6;return d;
+}
+function migra(d){return v7(v6(v5(v4(v3(porAoDia(d))))));}
+function cargar(){
+  try{var r=localStorage.getItem(CLAVE);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.obras)){d=migra(d);try{localStorage.setItem(CLAVE,JSON.stringify(d));}catch(e2){}return d;}}}catch(e){}
+  return migra({curso:"2026–27",obras:semente()});
+}
+function clasesBase(){return [
+   {dia:1,nome:"Canto",materias:["opera","zarzuela","sxx"],hora:""},
+   {dia:2,nome:"Correpetición",materias:["opera","zarzuela","sxx","concert"],hora:""},
+   {dia:2,nome:"Interpretacións históricas",materias:["hist"],hora:""},
+   {dia:3,nome:"Música de cámara",materias:["camara"],hora:""},
+   {dia:3,nome:"Escena lírica",materias:["escea"],hora:""},
+   {dia:4,nome:"Ópera e zarzuela",materias:["opera","zarzuela"],hora:""},
+   {dia:4,nome:"Repertorio dos séculos XX–XXI",materias:["sxx"],hora:""},
+   {dia:5,nome:"Concertación",materias:["concert"],hora:""}];}
+
+var datos=cargar(), vista={pant:"inicio",id:null,pest:"texto",ver:"ambos",pron:true,mem:"completo",edit:false,borrar:false,q:"",soActivas:false,sesId:null,rev:{},escQ:"",escM:"",modo:"ler",org:"materias",grupo:""};
+function gardar(){try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function actual(){return obraPorId(vista.id);}
+function obraPorId(id){for(var i=0;i<datos.obras.length;i++)if(datos.obras[i].id===id)return datos.obras[i];return null;}
+function nomeMateria(id){for(var i=0;i<MATERIAS.length;i++)if(MATERIAS[i][0]===id)return MATERIAS[i][1];return "";}
+function nFases(o){return FASES.filter(function(f){return o.fases[f[0]];}).length;}
+function cabezas(o){return '<span class="notas" aria-label="'+nFases(o)+' de '+FASES.length+' fases feitas">'+
+  FASES.map(function(f){return '<i class="'+(o.fases[f[0]]?"f":"")+'"></i>';}).join("")+'</span>';}
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function hoxe(){return ymd(new Date());}
+function agoraHM(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+function mins(h){var p=String(h||"0:0").split(":");return (+p[0])*60+(+p[1]||0);}
+function dur(m){var h=Math.floor(m/60),r=m%60;return (h?h+" h":"")+(h&&r?" ":"")+(r||!h?r+" min":"");}
+var DIAS=["","Luns","Martes","Mércores","Xoves","Venres","Sábado","Domingo"];
+function diaDe(ymdS){var p=ymdS.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);var g=d.getDay();return g===0?7:g;}
+function dataBonita(ymdS){var p=ymdS.split("-");return DIAS[diaDe(ymdS)]+" "+(+p[2])+"/"+(+p[1]);}
+function ordena(l){return l.slice().sort(function(a,b){var ma=MATERIAS.findIndex(function(m){return m[0]===a.materia;}),mb=MATERIAS.findIndex(function(m){return m[0]===b.materia;});
+  if(ma!==mb)return ma-mb;if((a.obra||"")!==(b.obra||""))return (a.obra||"")<(b.obra||"")?-1:1;return (a.orde||99)-(b.orde||99);});}
+function titulo(o){return (o.num?'<span class="num">'+esc(o.num)+'</span>':'');}
+function clasesDe(dia){return datos.horario.clases.filter(function(c){return c.dia===dia;}).sort(function(a,b){return mins(a.hora)-mins(b.hora);});}
+function seguinteClase(o){
+  var g=new Date().getDay(),dia=g===0?7:g,m=null,md=99;
+  datos.horario.clases.forEach(function(c){if(c.materias.indexOf(o.materia)<0)return;var dd=c.dia-dia;if(dd<0)dd+=7;if(dd===0&&c.hora&&mins(c.hora)<mins(agoraHM()))dd=7;if(dd<md){md=dd;m=c;}});
+  return m?m.nome+(md===0?" hoxe":md===1?" mañá":" o "+DIAS[m.dia].toLowerCase()):"";
+}
+function ultima(o){return o.sesions.length?o.sesions.map(function(x){return x.data;}).sort().pop():"";}
+
+/* ---------- Sesións de estudo ---------- */
+function sesPorId(id){for(var i=0;i<datos.sesions.length;i++)if(datos.sesions[i].id===id)return datos.sesions[i];return null;}
+function minSes(s){var n=0;s.obras.forEach(function(b){n+=(+b.min||0);});return n;}
+function pintaSes(s){
+  var eHoxe=s.data===hoxe(),h='<article class="ses'+(eHoxe?" hoxe":"")+'"><h3>'+(eHoxe?"Hoxe":esc(dataBonita(s.data)))+(s.hora?", "+esc(s.hora):"")+'</h3>'+
+    '<p class="cando">'+dur(minSes(s))+(s.nota?'. '+esc(s.nota):'')+'</p>';
+  if(!s.obras.length)h+='<p class="axuda">Sen obras. Edita a sesión para escollelas.</p>';
+  s.obras.forEach(function(b){
+    var o=obraPorId(b.id);if(!o)return;
+    var feito=o.sesions.some(function(x){return x.data===s.data;});
+    h+='<div class="bloque"><button class="obra" data-act="abrir" data-id="'+o.id+'">'+titulo(o)+'<span class="t"><b>'+esc(o.titulo)+'</b><span>'+b.min+' min'+(o.ataOnde?'. Vas por: '+esc(o.ataOnde):'')+'</span></span>'+cabezas(o)+'</button>'+
+      (feito?'<span class="ok">Feito</span>':eHoxe||s.data<hoxe()?'<button class="btn sec peq" data-act="crono" data-id="'+o.id+'" data-min="'+b.min+'">Comezar</button>':'')+'</div>';
+  });
+  h+='<div class="fila" style="margin-top:.4rem"><button class="btn lig" data-act="ses-edit" data-id="'+s.id+'">Editar</button><button class="btn lig" data-act="ses-dup" data-id="'+s.id+'">Repetir outro día</button><button class="x" data-act="ses-del" data-id="'+s.id+'">Quitar</button></div></article>';
+  return h;
+}
+function pintaSesions(){
+  var h='<section class="materia"><h2>Sesións de estudo</h2>',hx=hoxe();
+  var prox=datos.sesions.filter(function(s){return s.data>=hx;}).sort(function(a,b){return (a.data+a.hora)<(b.data+b.hora)?-1:1;});
+  var pas=datos.sesions.filter(function(s){return s.data<hx;}).sort(function(a,b){return a.data<b.data?1:-1;});
+  var g=new Date().getDay(),cl=clasesDe(g===0?7:g);
+  h+='<p class="axuda">'+(cl.length?'Hoxe tes '+cl.map(function(c){return esc(c.nome)+(c.hora?' ás '+esc(c.hora):'');}).join(' e ')+'. ':'Hoxe non tes clase. ')+'Crea unha sesión, escolle o que queres estudar e cando.</p>';
+  h+='<div class="fila" style="margin:0 0 1rem"><button class="btn" data-act="ses-nova">Nova sesión</button><button class="btn sec" data-act="revision">Revisión do estudo</button><button class="btn lig" data-act="horario">Horario das clases</button></div>';
+  if(!prox.length)h+='<p class="axuda">Non hai sesións planificadas.</p>';
+  prox.forEach(function(s){h+=pintaSes(s);});
+  if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
+  return h+'</section>';
+}
+function pintaSesion(){
+  var s=sesPorId(vista.sesId);if(!s){vista.pant="inicio";return pintaInicio();}
+  var h='<button class="volver" data-act="inicio">Volver ao inicio</button><header class="cab"><h1>Sesión de estudo</h1><p>'+dur(minSes(s))+' en '+s.obras.length+' obra'+(s.obras.length===1?"":"s")+'</p></header>';
+  h+='<div class="dous" style="margin-top:1rem"><label class="campo">Día<input type="date" data-ses="data" value="'+esc(s.data)+'"></label><label class="campo">Hora<input type="time" data-ses="hora" value="'+esc(s.hora)+'"></label></div>'+
+    '<label class="campo">Nota (opcional)<input type="text" data-ses="nota" value="'+esc(s.nota||"")+'" placeholder="Por exemplo: antes da clase de canto"></label>';
+  h+='<h3 style="margin-top:.5rem">Escollido</h3>';
+  if(!s.obras.length)h+='<p class="axuda">Aínda nada. Toca unha obra da lista de abaixo para engadila.</p>';
+  s.obras.forEach(function(b,i){var o=obraPorId(b.id);if(!o)return;
+    h+='<div class="bloque"><button class="obra" data-act="abrir" data-id="'+o.id+'">'+titulo(o)+'<span class="t"><b>'+esc(o.titulo)+'</b><span>'+esc(o.obra||nomeMateria(o.materia))+'</span></span></button>'+
+      '<input class="esc-min" type="number" min="5" max="180" step="5" inputmode="numeric" value="'+b.min+'" data-sesmin="'+i+'" aria-label="Minutos"><button class="x" data-act="ses-quita" data-i="'+i+'">Quitar</button></div>';});
+  h+='<div class="fila" style="margin:1rem 0"><button class="btn" data-act="inicio">Gardar sesión</button></div>';
+  h+='<div class="escolla"><h3>Que queres estudar?</h3><p class="axuda">Toca unha obra para engadila (20 min por defecto). As cabezas de nota son o progreso; debaixo, por onde vas e para que clase serve.</p>'+
+    '<input class="busca" id="escQ" type="search" placeholder="Buscar" value="'+esc(vista.escQ)+'" aria-label="Buscar obra">'+
+    '<div class="chips" id="escChips">'+chipsMateria(vista.escM,"esc-mat",true)+'</div><div id="escLista">'+pintaEscolla(s)+'</div></div>';
+  return h;
+}
+function chipsMateria(sel,act,conTodas){
+  var h=conTodas?'<button class="chip" data-act="'+act+'" data-m="" aria-pressed="'+(sel==="")+'">Todas</button>':'';
+  return h+MATERIAS.map(function(m){var n=datos.obras.filter(function(o){return o.materia===m[0];}).length;
+    return '<button class="chip" data-act="'+act+'" data-m="'+m[0]+'" aria-pressed="'+(sel===m[0])+'">'+esc(m[1])+'<small>'+n+'</small></button>';}).join("");
+}
+function pintaEscolla(s){
+  var q=vista.escQ.trim().toLowerCase(),l=ordena(datos.obras.filter(function(o){
+    if(vista.escM&&o.materia!==vista.escM)return false;
+    return !q||(o.titulo+" "+o.obra+" "+o.autor).toLowerCase().indexOf(q)>=0;}));
+  if(!l.length)return '<p class="baleiro">Nada que coincida.</p>';
+  var ult="",h='';
+  l.forEach(function(o){var g=o.obra||nomeMateria(o.materia);if(g!==ult){h+=(ult?'</ul>':'')+'<p class="sub">'+esc(g)+'</p><ul class="obras">';ult=g;}
+    var xa=s.obras.some(function(b){return b.id===o.id;}),sc=seguinteClase(o),u=ultima(o);
+    h+='<li><button class="obra'+(xa?" durme":"")+'" data-act="ses-pon" data-id="'+o.id+'">'+titulo(o)+'<span class="t"><b>'+esc(o.titulo)+(xa?' (xa na sesión)':'')+'</b><span>'+
+      esc([o.ataOnde?'Vas por: '+o.ataOnde:'',u?'Última vez '+dataBonita(u):'sen sesións',sc?'para '+sc:''].filter(Boolean).join(' · '))+'</span></span>'+cabezas(o)+'</button></li>';});
+  return h+'</ul>';
+}
+
+/* ---------- Inicio ---------- */
+function feitas(){var n=0;datos.obras.forEach(function(o){n+=nFases(o);});return n;}
+function matSel(){
+  if(!datos.ui.mat){var g=new Date().getDay(),c=clasesDe(g===0?7:g)[0];datos.ui.mat=c?c.materias[0]:"opera";}
+  return datos.ui.mat;
+}
+function pintaLista(){
+  var q=(vista.q||"").trim().toLowerCase(),l=ordena(datos.obras.filter(function(o){
+    if(vista.soActivas&&o.activa===false)return false;
+    if(q)return (o.titulo+" "+o.obra+" "+o.autor+" "+o.personaxe+" "+nomeMateria(o.materia)).toLowerCase().indexOf(q)>=0;
+    return o.materia===matSel();}));
+  if(!l.length)return '<p class="baleiro">'+(q?'Ningunha obra coincide con «'+esc(vista.q)+'».':vista.soActivas?'Ningunha obra en estudo nesta materia.':'Por definir. Engade a obra cando a teñas.')+'</p>';
+  var grupos=[],idx={};
+  l.forEach(function(o){var k=q?nomeMateria(o.materia):(o.obra||"");if(!(k in idx)){idx[k]=grupos.length;grupos.push({k:k,os:[]});}grupos[idx[k]].os.push(o);});
+  return grupos.map(function(g){
+    return (grupos.length>1||q?'<p class="sub">'+esc(g.k||"Outras")+'</p>':'')+'<ul class="obras">'+g.os.map(function(o){
+      var sub=[q||grupos.length>1?"":o.obra,o.autor,o.personaxe].filter(Boolean).join(", ");
+      return '<li><button class="obra'+(o.activa===false?' durme':'')+'" data-act="abrir" data-id="'+o.id+'">'+titulo(o)+'<span class="t"><b>'+esc(o.titulo)+'</b><span>'+esc(sub)+'</span></span>'+cabezas(o)+'</button></li>';
+    }).join("")+'</ul>';}).join("");
+}
+function corDe(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return "hsl("+(h%360)+",38%,42%)";}
+function iniciaisDe(s){return s.split(/[\s,.\-–]+/).filter(function(x){return x&&x.length>2||/^[A-ZÁÉÍÓÚ]/.test(x);}).map(function(x){return x[0].toUpperCase();}).slice(0,2).join("");}
+function mono(chave,nome,tam){var img=datos.imaxes[chave];
+  return '<span class="mono'+(img&&img.indexOf("image/png")>0?" ilus":"")+'" style="background:'+corDe(nome)+'">'+(img?'<img src="'+img+'" alt="">':esc(iniciaisDe(nome)))+'</span>';}
+function grupos(){
+  var g={},l=[];
+  ordena(datos.obras).forEach(function(o){var k=vista.org==="compositores"?(o.autor||"Sen compositor"):(o.obra||o.titulo);
+    if(!g[k]){g[k]={k:k,os:[],sub:vista.org==="compositores"?"":(o.autor||"")};l.push(g[k]);}g[k].os.push(o);});
+  return l;
+}
+function pintaTarxetas(){
+  var l=grupos(),pre=vista.org==="compositores"?"c:":"o:";
+  return '<div class="tarx">'+l.map(function(g){return '<button data-act="grupo" data-k="'+esc(g.k)+'" aria-pressed="'+(vista.grupo===g.k)+'">'+mono(pre+g.k,g.k)+'<b>'+esc(g.k)+'</b><small>'+(g.sub?esc(g.sub)+' · ':'')+g.os.length+' '+(g.os.length===1?'número':'números')+'</small></button>';}).join("")+'</div>';
+}
+function pintaGrupo(){
+  var g=grupos().filter(function(x){return x.k===vista.grupo;})[0];if(!g)return "";
+  var pre=vista.org==="compositores"?"c:":"o:",chave=pre+g.k;
+  var h='<div class="cabgrupo">'+mono(chave,g.k)+'<div><b>'+esc(g.k)+'</b><br><label class="btn lig" style="padding:0;cursor:pointer">'+(datos.imaxes[chave]?'Cambiar imaxe':'Poñer imaxe')+'<input type="file" accept="image/*" data-imx="'+esc(chave)+'" style="position:absolute;opacity:0;width:1px;height:1px"></label>'+(datos.imaxes[chave]?' · <button class="x" data-act="imx-quita" data-k="'+esc(chave)+'">Quitar</button>':'')+'</div></div>';
+  var ult=null;
+  g.os.forEach(function(o){var s=vista.org==="compositores"?(o.obra||""):"";if(s!==ult){h+=(ult!==null?'</ul>':'')+(s?'<p class="sub">'+esc(s)+'</p>':'')+'<ul class="obras">';ult=s;}
+    h+='<li><button class="obra'+(o.activa===false?' durme':'')+'" data-act="abrir" data-id="'+o.id+'">'+titulo(o)+'<span class="t"><b>'+esc(o.titulo)+'</b><span>'+esc([o.personaxe,nomeMateria(o.materia)].filter(Boolean).join(", "))+'</span></span>'+cabezas(o)+'</button></li>';});
+  return h+'</ul>';
+}
+function redimensiona(file,cb){
+  var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
+    var png=/png|webp|svg/i.test(file.type),m=Math.max(im.width,im.height),s=Math.min(1,(png?420:360)/m),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(png?c.toDataURL("image/png"):c.toDataURL("image/jpeg",.75));};im.src=fr.result;};fr.readAsDataURL(file);
+}
+function pintaInicio(){
+  var h='<header class="portada"><h1>Caderno de canto<em>Repertorio do curso '+esc(datos.curso)+'</em></h1>'+
+    '<p>'+datos.obras.length+' obras, '+feitas()+' de '+(datos.obras.length*FASES.length)+' fases feitas.</p></header>'+pintaSesions();
+  h+='<section class="materia"><h2>Repertorio</h2>'+
+    '<input class="busca" id="busca" type="search" placeholder="Buscar por título, obra, compositor ou personaxe" value="'+esc(vista.q||"")+'" aria-label="Buscar no repertorio">'+
+    '<div class="controis">'+seg("org",vista.org,[["materias","Por materia"],["compositores","Por compositor"],["obras","Por obra"]])+'</div>';
+  if(vista.org==="materias"||vista.q.trim()){
+    h+='<div class="chips" id="chips">'+chipsMateria(vista.q.trim()?"":matSel(),"mat",false)+'</div>'+
+    '<label class="filtro"><input type="checkbox" data-act="so-act" '+(vista.soActivas?"checked":"")+'> Só as que estou a estudar agora</label>'+
+    '<div id="lista">'+pintaLista()+'</div>';
+  }else h+=pintaTarxetas()+'<div id="lista">'+pintaGrupo()+'</div>';
+  h+=
+    '<button class="btn lig" data-act="nova" data-m="'+matSel()+'">Engadir obra a '+esc(nomeMateria(matSel()))+'</button></section>';
+  h+='<details class="pe"><summary>Axustes: partituras en liña</summary>'+
+    '<label class="campo">Carpeta ou enderezo das partituras<input type="text" id="pdfBase" value="'+esc(datos.pdfBase)+'" placeholder="partituras/"></label>'+
+    '<p class="axuda">Sube a carpeta «partituras» xunto co index.html no teu repositorio; cada obra xa sabe o nome do seu ficheiro. Podes usar tamén un enderezo completo (https://…/partituras/).</p></details>';
+  h+='<details class="pe" open><summary>Exportar e restaurar</summary>'+
+    '<p class="axuda">Todo o que engades (textos, AFI, ligazóns, sincronías do karaoke, diario, sesións, contextos, nomes das partituras) gárdase neste navegador. Exporta para ter copia ou para pasarllo a Claude: adxunta o ficheiro ou pega o texto no chat e pídelle a nova versión da web cos teus cambios dentro. Os PDF non van na exportación.</p>'+
+    '<div class="fila"><button class="btn" data-act="exp-fich">Gardar ficheiro .json</button><button class="btn sec" data-act="exportar">Copiar como texto</button></div><p id="msgExp" class="axuda"></p>'+
+    '<label class="campo" style="margin-top:1rem">Pegar unha exportación para restaurala<textarea id="imp" style="min-height:5rem"></textarea></label>'+
+    '<div class="fila"><button class="btn sec" data-act="importar">Restaurar esta copia</button><span id="msgImp" class="axuda"></span></div></details>';
+  return h;
+}
+function pintaHorario(){
+  var h='<button class="volver" data-act="inicio">Volver ao inicio</button><header class="cab"><h1>Horario das clases</h1><p>Pon a hora de cada clase para que a app saiba se aínda che queda ese día.</p></header><div style="height:1rem"></div>';
+  datos.horario.clases.forEach(function(c,i){
+    h+='<div class="hclase"><div>'+esc(DIAS[c.dia])+': '+esc(c.nome)+'<small>'+c.materias.map(nomeMateria).join(', ')+'</small></div><input type="time" data-clase="'+i+'" value="'+esc(c.hora)+'" aria-label="Hora de '+esc(c.nome)+'"></div>';});
+  return h;
+}
+function exportacion(){
+  var d=JSON.parse(JSON.stringify(datos));delete d.crono;
+  return JSON.stringify({app:"caderno-canto",exportado:new Date().toISOString(),nota:"Exportación do Caderno de canto. Claude: incorpora estes datos como contido inicial da nova versión.",datos:d},null,1);
+}
+function gardaFicheiro(nome,txt){
+  var c=window.claude,p=c&&c.use?c.use("downloads"):Promise.resolve(null);
+  return p.then(function(d){
+    if(d)return d.save({filename:nome,data:txt});
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=nome;
+    document.body.appendChild(a);a.click();a.remove();
+  });
+}
+
+/* ---------- Revisión do estudo ---------- */
+function pintaRevision(){
+  var h='<button class="volver" data-act="inicio">Volver ao inicio</button><header class="cab"><h1>Revisión do estudo</h1><p>'+feitas()+' de '+(datos.obras.length*FASES.length)+' fases feitas. Toca unha obra para despregar os movementos; marca as fases aquí mesmo e escribe por onde vas.</p></header>';
+  var grupos=[],idx={};
+  ordena(datos.obras).forEach(function(o){var k=o.obra||o.titulo;if(!(k in idx)){idx[k]=grupos.length;grupos.push({k:k,m:o.materia,os:[]});}grupos[idx[k]].os.push(o);});
+  h+='<div class="revbox"><table class="rev"><thead><tr><th>Obra e movementos</th>'+FASES.map(function(f){return '<th title="'+esc(f[1])+'">'+CURTAS[f[0]]+'</th>';}).join("")+'<th>Ata onde vou</th></tr></thead><tbody>';
+  grupos.forEach(function(g){
+    var tot=g.os.length*FASES.length,fe=0;g.os.forEach(function(o){fe+=nFases(o);});
+    var ab=vista.rev[g.k]!==false&&(vista.rev[g.k]||g.os.length===1);
+    h+='<tr class="g'+(ab?" ab":"")+'"><td><button data-act="rev-tog" data-k="'+esc(g.k)+'">'+esc(g.k)+'<span class="axuda" style="font-weight:400"> · '+esc(nomeMateria(g.m))+'</span></button><div class="barra"><i style="width:'+(tot?fe/tot*100:0)+'%"></i></div></td>'+
+      FASES.map(function(f){var n=g.os.filter(function(o){return o.fases[f[0]];}).length;return '<td>'+n+'/'+g.os.length+'</td>';}).join("")+'<td></td></tr>';
+    if(!ab)return;
+    g.os.forEach(function(o){
+      h+='<tr><td><button class="obra" style="padding:0" data-act="abrir" data-id="'+o.id+'"><span class="t"><b>'+(o.num?'<span class="numc">'+esc(o.num)+'</span>':'')+esc(o.titulo)+'</b></span></button></td>'+
+        FASES.map(function(f){return '<td><input type="checkbox" data-fase-id="'+o.id+'" data-f="'+f[0]+'" '+(o.fases[f[0]]?"checked":"")+' aria-label="'+esc(f[1])+'"></td>';}).join("")+
+        '<td><input type="text" data-ata="'+o.id+'" value="'+esc(o.ataOnde)+'" placeholder="compás, estrofa…"></td></tr>';
+    });
+  });
+  return h+'</tbody></table></div>';
+}
+
+/* ---------- Obra ---------- */
+function pintaObra(){
+  var o=actual();if(!o){vista.pant="inicio";return pintaInicio();}
+  var sub=[o.obra,o.autor].filter(Boolean).join(", "),meta=[o.personaxe,o.idioma].filter(Boolean).join(", ");
+  var h='<button class="volver" data-act="inicio">Volver ao repertorio</button>'+
+    '<header class="cab"><h1>'+(o.num?'<small>'+esc(o.num)+'</small>':'')+esc(o.titulo)+'</h1><p>'+esc(sub)+'</p>'+(meta?'<p>'+esc(meta)+'</p>':'')+'</header>'+
+    '<nav class="pestanas" role="tablist">'+[["texto","Texto"],["pdf","Partitura"],["estudo","Estudo"],["ctx","Contexto"],["ficha","Ficha"]].map(function(p){
+      return '<button role="tab" data-act="pest" data-p="'+p[0]+'" aria-selected="'+(vista.pest===p[0])+'">'+p[1]+'</button>';}).join("")+'</nav>';
+  var f={texto:function(o){return vista.modo==="kara"?pintaKara(o):pintaTexto(o);},ctx:pintaCtx,pdf:pintaPdf,estudo:function(o){return pintaEstudo(o)+"<h3>Gravacións e referencias</h3>"+pintaRefs(o);},ficha:function(o){return pintaFicha(o)+"<h3>Ton e pulso</h3>"+pintaTon(o);}}[vista.pest]||pintaTexto;
+  return h+f(o);
+}
+function seg(nome,val,ops){return '<span class="seg">'+ops.map(function(x){return '<button data-act="seg" data-n="'+nome+'" data-v="'+x[0]+'" aria-pressed="'+(val===x[0])+'">'+x[1]+'</button>';}).join("")+'</span>';}
+function iniciais(s){return s.replace(/(\p{L})(\p{L}+)/gu,function(_,a,b){return a+"·".repeat(b.length);});}
+function pintaTexto(o){
+  if(vista.edit||(!o.orixinal&&!o.traducion)){
+    var baleiro=!o.orixinal&&!o.traducion&&!vista.edit;
+    return (baleiro?'<p class="axuda">Aínda non hai texto. Pega o orixinal e a tradución, un verso por liña e na mesma orde, para velos emparellados. Deixa unha liña en branco entre estrofas.</p>':
+      '<p class="axuda">Un verso por liña, na mesma orde nos tres cadros. Liña en branco entre estrofas.</p>')+
+      '<label class="campo">Texto orixinal<textarea data-campo="orixinal">'+esc(o.orixinal)+'</textarea></label>'+
+      '<label class="campo">Tradución<textarea data-campo="traducion">'+esc(o.traducion)+'</textarea></label>'+
+      '<label class="campo">Pronuncia (AFI)<textarea data-campo="pronuncia">'+esc(o.pronuncia)+'</textarea></label>'+
+      '<label class="campo">Emoxis ou palabras clave, un verso por liña (memoria visual: 🌊🔥👑…)<textarea data-campo="emoxis" style="min-height:6rem;font-size:1.3rem">'+esc(o.emoxis||"")+'</textarea></label>'+
+      '<button class="btn" data-act="fin-edit">Gardar e ver o texto</button>';
+  }
+  var O=o.orixinal.split("\n"),T=o.traducion.split("\n"),P=o.pronuncia.split("\n"),E=(o.emoxis||"").split("\n"),n=Math.max(O.length,T.length);
+  var h='<div class="controis"><span class="seg"><button data-act="modo" data-v="ler" aria-pressed="true">Ler</button><button data-act="modo" data-v="kara" aria-pressed="false">Karaoke</button></span></div>'+
+    '<div class="controis">'+seg("ver",vista.ver,[["ambos","Ambos"],["orix","Orixinal"],["trad","Tradución"]])+
+    seg("mem",vista.mem,[["completo","Completo"],["iniciais","Iniciais"]].concat(o.emoxis?[["emoxis","Emoxis"]]:[]).concat([["oculto","Oculto"]]))+
+    (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+'</div>';
+  if(vista.mem!=="completo")h+='<p class="axuda">Modo memoria: toca un verso para descubrilo.</p>';
+  h+='<div class="texto">';
+  for(var i=0;i<n;i++){
+    var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),le=(E[i]||"").trim();
+    if(!lo&&!lt){h+='<div class="estrofa"></div>';continue;}
+    var mem=vista.mem!=="completo"&&vista.ver!=="trad";
+    h+='<div class="verso'+(mem?" toc":"")+(mem&&vista.mem==="oculto"?" oculto":"")+'"'+(mem?' data-act="descubrir" data-o="'+esc(lo)+'" tabindex="0"':'')+'>';
+    if(vista.mem==="emoxis"&&vista.ver!=="trad")h+='<div class="em">'+esc(le||"·")+'</div><div class="o" style="display:none">'+esc(lo)+'</div>';
+    else if(vista.ver!=="trad")h+='<div class="o">'+esc(mem&&vista.mem==="iniciais"?iniciais(lo):lo||" ")+'</div>';
+    if(vista.pron&&lp&&vista.ver!=="trad")h+='<div class="p">'+esc(lp)+'</div>';
+    if(vista.ver!=="orix"&&lt)h+='<div class="tr">'+esc(lt)+'</div>';
+    h+='</div>';
+  }
+  return h+'</div><p><button class="btn lig" data-act="edit">Editar texto, tradución e pronuncia</button></p>';
+}
+function pintaCtx(o){
+  var c=CTX[o.obra]||null,ed=datos.ctx[o.obra]||{},per=(o.personaxe||"").split(/[,;]| con /)[0].trim();
+  var h='<h3 style="margin-top:0">O momento</h3><label class="campo">Que pasa, a quen lle canta, que quere<textarea data-campo="contexto" style="min-height:6rem">'+esc(o.contexto)+'</textarea></label>';
+  var pt=(ed.personaxes&&ed.personaxes[per])!==undefined?ed.personaxes[per]:(c&&c.personaxes[per])||"";
+  if(per)h+='<h3>O personaxe: '+esc(per)+'</h3><label class="campo"><textarea data-ctx="personaxes" data-per="'+esc(per)+'" style="min-height:6rem" placeholder="Quen é, que quere, como é a súa voz">'+esc(pt)+'</textarea></label>';
+  if(o.obra){
+    h+='<h3>A obra: '+esc(o.obra)+'</h3><label class="campo">Que é, como se compuxo, de que trata<textarea data-ctx="obra" style="min-height:9rem">'+esc(ed.obra!==undefined?ed.obra:(c?c.obra:""))+'</textarea></label>'+
+      '<label class="campo">Sinopse por actos<textarea data-ctx="actos" style="min-height:12rem">'+esc(ed.actos!==undefined?ed.actos:(c?c.actos:""))+'</textarea></label>';
+    if(c&&Object.keys(c.personaxes).length>1)h+='<details><summary>Outros personaxes</summary>'+Object.keys(c.personaxes).filter(function(k){return k!==per;}).map(function(k){return '<p><b>'+esc(k)+'.</b> '+esc(c.personaxes[k])+'</p>';}).join("")+'</details>';
+  }else h+='<p class="axuda">Pon na ficha a obra á que pertence este número para ver aquí a sinopse.</p>';
+  return h+'<p class="axuda">Os textos gárdanse ao escribir e compártense entre todos os números da mesma obra.</p>';
+}
+function pintaRefs(o){
+  var q=encodeURIComponent([o.titulo,o.obra,o.autor].filter(Boolean).join(" "));
+  var h='<div class="fila" style="margin-bottom:1.2rem">'+
+    '<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+q+'">Buscar en YouTube</a>'+
+    '<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener" href="https://imslp.org/index.php?search='+encodeURIComponent([o.obra||o.titulo,o.autor].filter(Boolean).join(" "))+'">Buscar partitura en IMSLP</a></div>';
+  if(o.refs.length){
+    h+='<ul class="lista">'+o.refs.map(function(r,i){var nt=Object.keys(r.tempos||{}).length;
+      return '<li><div><a target="_blank" rel="noopener" href="'+esc(r.url)+'">'+esc(r.etiqueta||r.url)+'</a>'+(r.nota?'<small>'+esc(r.nota)+'</small>':'')+(nt?'<small>Karaoke: '+nt+' versos sincronizados</small>':'')+'</div><button class="x" data-act="del-ref" data-i="'+i+'">Quitar</button></li>';
+    }).join("")+'</ul>';
+  }else h+='<p class="axuda">Aínda non gardaches ningunha gravación. Cando atopes unha versión que che sirva, pega aquí a ligazón.</p>';
+  h+='<h3>Gardar unha referencia</h3>'+
+    '<label class="campo">Ligazón (YouTube, Spotify, a túa gravación en Drive…)<input id="rUrl" type="url" inputmode="url" placeholder="https://"></label>'+
+    '<label class="campo">Intérprete ou título<input id="rEt" type="text" placeholder="Por exemplo: Bruson, Scala 1984"></label>'+
+    '<label class="campo">Que che interesa desta versión<input id="rNo" type="text" placeholder="Tempo, respiracións, cadencia, minuto…"></label>'+
+    '<button class="btn" data-act="add-ref">Gardar referencia</button><p id="msgRef" class="aviso"></p>';
+  return h;
+}
+function pintaEstudo(o){
+  var h='<ul class="fases"><li><label><input type="checkbox" data-act="activa" '+(o.activa!==false?"checked":"")+'> Estou a estudar esta obra agora</label></li></ul>'+
+    '<label class="campo">Ata onde vou (compás, estrofa, sección)<input type="text" data-campo="ataOnde" value="'+esc(o.ataOnde)+'" placeholder="Por exemplo: ata o compás 48, ou ata «Il cirque est plein»"></label>'+
+    '<ul class="fases">'+FASES.map(function(f){
+    return '<li><label><input type="checkbox" data-act="fase" data-f="'+f[0]+'" '+(o.fases[f[0]]?"checked":"")+'> '+esc(f[1])+'</label></li>';}).join("")+'</ul>'+
+    '<h3>Diario de estudo</h3>'+
+    '<div class="dous"><label class="campo">Data<input id="sData" type="date" value="'+hoxe()+'"></label>'+
+    '<label class="campo">Minutos<input id="sMin" type="number" inputmode="numeric" min="0" max="240" value="30"></label></div>'+
+    '<label class="campo">Que traballaches e que queda<input id="sNota" type="text" placeholder="Compases, pasaxes, indicacións da profe…"></label>'+
+    '<button class="btn" data-act="add-ses">Anotar sesión</button>';
+  if(o.sesions.length){
+    h+='<ul class="lista" style="margin-top:1.2rem">'+o.sesions.map(function(s,i){
+      return '<li><div><small>'+esc(s.data)+(s.min?', '+dur(+s.min):'')+'</small>'+esc(s.nota)+'</div><button class="x" data-act="del-ses" data-i="'+i+'">Quitar</button></li>';}).join("")+'</ul>';
+  }else h+='<p class="axuda" style="margin-top:1rem">Sen sesións anotadas.</p>';
+  return h;
+}
+function pintaFicha(o){
+  function c(et,campo,area){return '<label class="campo">'+et+(area?'<textarea data-campo="'+campo+'">'+esc(o[campo])+'</textarea>':'<input type="text" data-campo="'+campo+'" value="'+esc(o[campo])+'">')+'</label>';}
+  return c("Título","titulo")+'<div class="dous">'+c("Número de movemento (ordena a lista)","num")+c("Obra á que pertence","obra")+c("Compositor","autor")+c("Personaxe","personaxe")+c("Idioma","idioma")+'</div>'+
+    '<label class="campo">Ficheiros de partitura en liña (un por liña)<textarea data-campo="partituras" style="min-height:3.5rem">'+esc((o.partituras||[]).join("\n"))+'</textarea></label>'+
+    '<label class="campo">Materia<select data-campo="materia">'+MATERIAS.map(function(m){return '<option value="'+m[0]+'"'+(o.materia===m[0]?" selected":"")+'>'+esc(m[1])+'</option>';}).join("")+'</select></label>'+
+    c("Notas: tonalidade, tesitura, respiracións, cadencias, indicacións da profe","notas",true)+
+    '<p class="axuda">Os cambios gárdanse sós.</p>'+
+    '<button class="btn '+(vista.borrar?"perigo":"sec")+'" data-act="borrar">'+(vista.borrar?"Confirmar: borrar esta obra":"Borrar esta obra")+'</button>';
+}
+
+/* ---------- Karaoke ---------- */
+var kara={ref:0,t:0,src:"yt",ytOk:false,corre:false,ini:0,acum:0,sync:false,cursor:0,tic:null,idx:-1,aviso:null};
+function ytId(u){var m=String(u||"").match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null;}
+function refsYt(o){return o.refs.map(function(r,i){return {r:r,i:i,id:ytId(r.url)};}).filter(function(x){return x.id;});}
+function versos(o){var O=o.orixinal.split("\n"),T=o.traducion.split("\n"),l=[];for(var i=0;i<O.length;i++){if(O[i].trim())l.push({i:i,o:O[i].trim(),t:(T[i]||"").trim()});}return l;}
+function fmtT(s){if(s==null||isNaN(s))return "–:––";var m=Math.floor(s/60),r=s-m*60;return m+":"+(r<10?"0":"")+r.toFixed(1);}
+function pintaKara(o){
+  var ry=refsYt(o);
+  var cab='<div class="controis"><span class="seg"><button data-act="modo" data-v="ler" aria-pressed="false">Ler</button><button data-act="modo" data-v="kara" aria-pressed="true">Karaoke</button></span></div>';
+  if(!o.orixinal)return cab+'<p class="axuda">Primeiro pon o texto en «Ler».</p>';
+  if(!ry.length)return cab+'<p class="axuda">O karaoke sincroniza o texto cunha gravación de YouTube. Garda algunha en Estudo → Gravacións.</p>';
+  if(!ry.some(function(x){return x.i===kara.ref;}))kara.ref=ry[0].i;
+  var r=o.refs[kara.ref],tm=r.tempos||{},vs=versos(o),nt=vs.filter(function(v){return tm[v.i]!=null;}).length;
+  var h=cab+'<label class="campo">Gravación<select id="karaRef">'+ry.map(function(x){return '<option value="'+x.i+'"'+(x.i===kara.ref?" selected":"")+'>'+esc(x.r.etiqueta||x.r.url)+(Object.keys(x.r.tempos||{}).length?" (sincronizada)":"")+'</option>';}).join("")+'</select></label>';
+  h+='<div class="ytbox"><iframe id="ytf" src="https://www.youtube.com/embed/'+ytId(r.url)+'?enablejsapi=1&playsinline=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen title="Gravación"></iframe></div>';
+  h+='<div class="reloxo"><output id="karaT">'+fmtT(kara.t)+'</output><span id="karaEst" class="axuda" style="flex:1">'+(kara.ytOk?'Seguindo o vídeo.':'Se o vídeo non carga aquí, ábreo en YouTube e usa o reloxo manual.')+'</span>'+
+    '<button class="btn sec peq" data-act="k-man">'+(kara.src==="manual"?"Reloxo manual activo":"Usar reloxo manual")+'</button>'+
+    (kara.src==="manual"?'<button class="btn peq" data-act="k-play">'+(kara.corre?"Pausar":"Iniciar")+'</button><button class="btn sec peq" data-act="k-cero">A cero</button>':'')+'</div>';
+  h+='<div class="controis"><span class="axuda">'+nt+' de '+vs.length+' versos sincronizados.</span>'+
+    '<button class="btn peq" data-act="kg-abre">Pantalla grande</button><button class="btn sec peq" data-act="k-sync">'+(kara.sync?"Rematar sincronización":"Sincronizar")+'</button>'+
+    (kara.sync?'<button class="btn sec peq" data-act="k-desp" data-d="-0.5">Todo −0,5 s</button><button class="btn sec peq" data-act="k-desp" data-d="0.5">Todo +0,5 s</button><button class="x" data-act="k-borra">Borrar sincronía</button>':'')+'</div>';
+  if(kara.sync)h+='<p class="axuda">Reproduce a gravación e preme «Marcar seguinte» xusto cando empece cada verso. Podes afinar cada verso cos botóns −/+ ou «Aquí» (pon o tempo actual).</p>';
+  else h+='<p class="axuda">Toca un verso para saltar a ese punto da gravación.</p>';
+  h+='<div class="texto" id="karaL">'+vs.map(function(v){var t=tm[v.i];
+    return '<div class="kl'+(t==null?" sen":"")+'" data-act="k-ir" data-i="'+v.i+'"><span class="tm">'+fmtT(t)+'</span><span class="tx"><div class="o">'+esc(v.o)+'</div>'+(v.t&&vista.ver!=="orix"?'<div class="tr">'+esc(v.t)+'</div>':'')+'</span>'+
+      (kara.sync?'<span class="sb"><button data-act="k-aj" data-i="'+v.i+'" data-d="-0.5">−</button><button data-act="k-aqui" data-i="'+v.i+'">Aquí</button><button data-act="k-aj" data-i="'+v.i+'" data-d="0.5">+</button></span>':'')+'</div>';}).join("")+'</div>';
+  if(kara.sync){var seg=vs.filter(function(v){return v.i>=kara.cursor;})[0];
+    h+='<div class="marcador"><button class="btn" data-act="k-marca">Marcar seguinte'+(seg?': «'+esc(seg.o.slice(0,28))+(seg.o.length>28?"…":"")+'»':'')+'</button></div>';}
+  return h;
+}
+function karaTempo(){
+  if(kara.src==="manual")return kara.corre?kara.acum+(Date.now()-kara.ini)/1000:kara.acum;
+  return kara.t;
+}
+function ytPost(msg){try{var f=document.getElementById("ytf");if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify(msg),"https://www.youtube.com");}catch(e){}}
+window.addEventListener("message",function(e){
+  if(String(e.origin).indexOf("youtube.com")<0)return;
+  var d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data;}catch(er){return;}
+  if(!d||!d.event)return;
+  if(d.event==="onReady"){ytPost({event:"listening",id:1,channel:"widget"});return;}
+  if((d.event==="infoDelivery"||d.event==="initialDelivery")&&d.info){
+    if(d.info.currentTime!=null){kara.t=d.info.currentTime;if(!kara.ytOk){kara.ytOk=true;var es=document.getElementById("karaEst");if(es)es.textContent="Seguindo o vídeo.";}}
+  }
+});
+function arrancaKara(){
+  paraKara();
+  var f=document.getElementById("ytf");if(!f)return;
+  kara.ytOk=false;
+  f.addEventListener("load",function(){ytPost({event:"listening",id:1,channel:"widget"});});
+  kara.tic=setInterval(function(){
+    var t=karaTempo(),out=document.getElementById("karaT");if(out)out.textContent=fmtT(t);
+    var o=actual();if(!o)return;var tm=(o.refs[kara.ref]||{}).tempos||{},idx=-1,ls=document.querySelectorAll("#karaL .kl");
+    for(var k=0;k<ls.length;k++){var i=+ls[k].dataset.i;if(tm[i]!=null&&tm[i]<=t)idx=k;}
+    if(idx!==kara.idx){kara.idx=idx;
+      if(kara.grande)kgPinta(o,ls,idx);
+      for(var j=0;j<ls.length;j++){ls[j].classList.toggle("on",j===idx);ls[j].classList.toggle("pasado",j<idx);}
+      if(idx>=0&&!kara.sync&&ls[idx].scrollIntoView)ls[idx].scrollIntoView({block:"center",behavior:"smooth"});}
+  },150);
+}
+function kgPinta(o,ls,idx){
+  var vs=versos(o),E=(o.emoxis||"").split("\n"),act=idx>=0?vs[idx]:null,ant=idx>0?vs[idx-1]:null,seg=vs[idx+1];
+  document.getElementById("kgA").textContent=ant?ant.o:"";
+  document.getElementById("kgE").textContent=act&&(E[act.i]||"").trim()?E[act.i].trim():"";
+  document.getElementById("kgB").textContent=act?act.o:(vs[0]?"…":"");
+  document.getElementById("kgT").textContent=act&&vista.ver!=="orix"?act.t:"";
+  document.getElementById("kgC").textContent=seg?seg.o:"";
+}
+function paraKara(){kara.grande=false;var kg=document.getElementById("kgrande");if(kg&&kg.classList)kg.classList.remove("on");if(kara.tic){clearInterval(kara.tic);kara.tic=null;}kara.idx=-1;}
+function karaSalta(t){
+  if(kara.src==="manual"){kara.acum=t;kara.ini=Date.now();}
+  else{ytPost({event:"command",func:"seekTo",args:[t,true]});ytPost({event:"command",func:"playVideo",args:[]});kara.t=t;}
+}
+function karaPon(o,i,t){var r=o.refs[kara.ref];r.tempos=r.tempos||{};r.tempos[i]=Math.max(0,Math.round(t*10)/10);gardar();}
+
+/* ---------- Cronómetro ---------- */
+var crTic=null;
+function pintaCrono(){
+  var c=datos.crono,el=document.getElementById("crono");if(!el||!el.classList)return;
+  if(!c){el.classList.remove("on");document.body.classList.remove("concrono");if(crTic){clearInterval(crTic);crTic=null;}return;}
+  var o=obraPorId(c.id);
+  el.classList.add("on");document.body.classList.add("concrono");
+  document.getElementById("crN").textContent=o?o.titulo:"Estudo";
+  function tic(){
+    if(!datos.crono)return;
+    var r=Math.round(datos.crono.min*60-(Date.now()-datos.crono.inicio)/1000),a=Math.abs(r);
+    document.getElementById("crT").textContent=(r<0?"+":"")+Math.floor(a/60)+":"+("0"+a%60).slice(-2);
+    if(r<=0&&!datos.crono.avisado){datos.crono.avisado=true;gardar();soa(880,.4);setTimeout(function(){soa(880,.4);},500);setTimeout(function(){soa(1175,.7);},1000);}
+  }
+  tic();if(!crTic)crTic=setInterval(tic,1000);
+}
+
+function pinta(){
+  paraMetro();paraKara();
+  var p=vista.pant;
+  document.getElementById("app").innerHTML=p==="obra"?pintaObra():p==="sesion"?pintaSesion():p==="revision"?pintaRevision():p==="horario"?pintaHorario():pintaInicio();
+  pintaCrono();
+  if(p==="obra"&&vista.pest==="texto"&&vista.modo==="kara")arrancaKara();
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-act]");if(!b)return;
+  var a=b.dataset.act,o=actual();
+  if(a!=="borrar")vista.borrar=false;
+  switch(a){
+    case "abrir":vista.pant="obra";vista.id=b.dataset.id;vista.pest="texto";vista.mem="completo";vista.edit=false;kara.sync=false;window.scrollTo(0,0);break;
+    case "inicio":vista.pant="inicio";window.scrollTo(0,0);break;
+    case "revision":vista.pant="revision";window.scrollTo(0,0);break;
+    case "horario":vista.pant="horario";window.scrollTo(0,0);break;
+    case "rev-tog":vista.rev[b.dataset.k]=!(vista.rev[b.dataset.k]||(datos.obras.filter(function(x){return (x.obra||x.titulo)===b.dataset.k;}).length===1&&vista.rev[b.dataset.k]!==false));break;
+    case "nova":var n=obra(b.dataset.m,"Obra nova");datos.obras.push(n);gardar();vista.pant="obra";vista.id=n.id;vista.pest="ficha";window.scrollTo(0,0);break;
+    case "pest":vista.pest=b.dataset.p;vista.edit=false;kara.sync=false;break;
+    case "modo":vista.modo=b.dataset.v;kara.sync=false;break;
+    case "seg":vista[b.dataset.n]=b.dataset.v;break;
+    case "pron":vista.pron=b.checked;break;
+    case "edit":vista.edit=true;break;
+    case "fin-edit":vista.edit=false;break;
+    case "descubrir":
+      if(b.classList.contains("visto"))return;
+      b.classList.add("visto");b.classList.remove("oculto");var oo=b.querySelector(".o");oo.textContent=b.dataset.o;oo.style.display="";return;
+    case "fase":o.fases[b.dataset.f]=b.checked;gardar();return;
+    case "activa":o.activa=b.checked;gardar();return;
+    case "mat":datos.ui.mat=b.dataset.m;vista.q="";gardar();break;
+    case "so-act":vista.soActivas=b.checked;break;
+    case "grupo":vista.grupo=vista.grupo===b.dataset.k?"":b.dataset.k;break;
+    case "imx-quita":delete datos.imaxes[b.dataset.k];gardar();break;
+    case "add-ref":
+      var u=document.getElementById("rUrl").value.trim();
+      if(!/^https?:\/\//i.test(u)){document.getElementById("msgRef").textContent="A ligazón ten que comezar por https://";return;}
+      o.refs.push({url:u,etiqueta:document.getElementById("rEt").value.trim(),nota:document.getElementById("rNo").value.trim(),tempos:{}});gardar();break;
+    case "del-ref":o.refs.splice(+b.dataset.i,1);gardar();break;
+    case "add-ses":
+      var nt=document.getElementById("sNota").value.trim();if(!nt)return;
+      o.sesions.unshift({data:document.getElementById("sData").value||hoxe(),nota:nt,min:+document.getElementById("sMin").value||0});gardar();break;
+    case "del-ses":o.sesions.splice(+b.dataset.i,1);gardar();break;
+    case "borrar":
+      if(!vista.borrar){vista.borrar=true;break;}
+      datos.obras=datos.obras.filter(function(x){return x.id!==o.id;});gardar();vista.pant="inicio";vista.borrar=false;break;
+    /* sesións */
+    case "ses-nova":var ns={id:"s"+Date.now().toString(36),data:hoxe(),hora:agoraHM(),nota:"",obras:[]};datos.sesions.push(ns);gardar();vista.sesId=ns.id;vista.pant="sesion";vista.escQ="";vista.escM="";window.scrollTo(0,0);break;
+    case "ses-edit":vista.sesId=b.dataset.id;vista.pant="sesion";vista.escQ="";vista.escM="";window.scrollTo(0,0);break;
+    case "ses-dup":var sd=sesPorId(b.dataset.id);if(!sd)return;var nd={id:"s"+Date.now().toString(36),data:hoxe(),hora:sd.hora,nota:sd.nota,obras:JSON.parse(JSON.stringify(sd.obras))};datos.sesions.push(nd);gardar();vista.sesId=nd.id;vista.pant="sesion";window.scrollTo(0,0);break;
+    case "ses-del":datos.sesions=datos.sesions.filter(function(x){return x.id!==b.dataset.id;});gardar();break;
+    case "ses-pon":var sp=sesPorId(vista.sesId);if(!sp)return;if(sp.obras.some(function(x){return x.id===b.dataset.id;}))return;sp.obras.push({id:b.dataset.id,min:20});gardar();break;
+    case "ses-quita":var sq=sesPorId(vista.sesId);if(sq){sq.obras.splice(+b.dataset.i,1);gardar();}break;
+    case "esc-mat":vista.escM=b.dataset.m;break;
+    case "crono":if(datos.crono)return;datos.crono={id:b.dataset.id,inicio:Date.now(),min:+b.dataset.min};gardar();audio();break;
+    case "crono-fin":
+      var cr=datos.crono;if(!cr)return;
+      datos.obras.forEach(function(x){if(x.id===cr.id)x.sesions.unshift({data:hoxe(),nota:"Sesión de estudo",min:Math.max(1,Math.round((Date.now()-cr.inicio)/60000))});});
+      datos.crono=null;gardar();break;
+    case "crono-non":datos.crono=null;gardar();break;
+    /* karaoke */
+    case "kg-abre":kara.grande=true;document.getElementById("kgrande").classList.add("on");kgPinta(o,[],kara.idx);return;
+    case "kg-pecha":kara.grande=false;document.getElementById("kgrande").classList.remove("on");return;
+    case "k-man":kara.src=kara.src==="manual"?"yt":"manual";kara.corre=false;kara.acum=0;break;
+    case "k-play":if(kara.corre){kara.acum=karaTempo();kara.corre=false;}else{kara.ini=Date.now();kara.corre=true;}break;
+    case "k-cero":kara.acum=0;kara.ini=Date.now();break;
+    case "k-sync":kara.sync=!kara.sync;kara.cursor=0;break;
+    case "k-ir":if(kara.sync)return;var tk=(o.refs[kara.ref].tempos||{})[+b.dataset.i];if(tk!=null)karaSalta(tk);return;
+    case "k-marca":
+      var vs=versos(o).filter(function(v){return v.i>=kara.cursor;});if(!vs.length)return;
+      karaPon(o,vs[0].i,karaTempo());kara.cursor=vs[0].i+1;
+      var ln=document.querySelector('#karaL .kl[data-i="'+vs[0].i+'"]');if(ln){ln.classList.remove("sen");ln.querySelector(".tm").textContent=fmtT(o.refs[kara.ref].tempos[vs[0].i]);}
+      var nx=vs[1],mb=document.querySelector('.marcador .btn');if(mb)mb.textContent="Marcar seguinte"+(nx?": «"+nx.o.slice(0,28)+(nx.o.length>28?"…":"")+"»":"");
+      if(ln&&ln.scrollIntoView)ln.scrollIntoView({block:"center",behavior:"smooth"});return;
+    case "k-aqui":karaPon(o,+b.dataset.i,karaTempo());kara.cursor=+b.dataset.i+1;break;
+    case "k-aj":var ta=(o.refs[kara.ref].tempos||{})[+b.dataset.i];if(ta==null)ta=karaTempo();karaPon(o,+b.dataset.i,ta+(+b.dataset.d));break;
+    case "k-desp":var tp=o.refs[kara.ref].tempos||{};for(var kk in tp)tp[kk]=Math.max(0,Math.round((tp[kk]+(+b.dataset.d))*10)/10);gardar();break;
+    case "k-borra":o.refs[kara.ref].tempos={};kara.cursor=0;gardar();break;
+    /* exportar */
+    case "exportar":
+      var txt=exportacion(),msg=document.getElementById("msgExp"),ta2=document.getElementById("imp");
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){msg.textContent="Datos copiados.";},function(){ta2.value=txt;ta2.select();msg.textContent="Non se puido copiar só: selecciona o texto de abaixo e cópiao.";});
+      }else{ta2.value=txt;ta2.select();msg.textContent="Selecciona o texto de abaixo e cópiao.";}
+      return;
+    case "exp-fich":
+      var me=document.getElementById("msgExp");me.textContent="A preparar o ficheiro…";
+      gardaFicheiro("caderno-canto-"+hoxe()+".json",exportacion()).then(function(){me.textContent="Ficheiro gardado. Adxúntao no chat con Claude cando queiras unha versión nova.";},
+        function(er){me.textContent=er&&er.code==="declined"?"Cancelaches o gardado.":"Non se puido gardar o ficheiro aquí. Usa «Copiar como texto».";});
+      return;
+    case "importar":
+      var mi=document.getElementById("msgImp");
+      try{var d=JSON.parse(document.getElementById("imp").value);if(d&&d.datos)d=d.datos;if(!d||!Array.isArray(d.obras))throw 0;
+        d.obras.forEach(function(x){x.refs=x.refs||[];x.fases=x.fases||{};x.sesions=x.sesions||[];["orixinal","traducion","pronuncia","notas","contexto"].forEach(function(k){x[k]=x[k]||"";});});
+        datos=migra(d);gardar();}
+      catch(err){mi.textContent="Ese texto non é unha copia válida. Pega o texto enteiro, tal como o copiaches.";return;}
+      break;
+    /* partituras e visor */
+    case "ver-pdf":abreVisor(o.pdfs[+b.dataset.i]);return;
+    case "ver-url":var fu=o.partituras[+b.dataset.i];abreVisor({url:datos.pdfBase+fu,nome:fu});return;
+    case "del-pdf":var fp=o.pdfs.splice(+b.dataset.i,1)[0];gardar();if(fp)bdOp("readwrite",function(st){return st.delete(fp.id);}).catch(function(){});break;
+    case "visor-pecha":pechaVisor();return;
+    case "capa-nova":var dn=anotTodo(),nome=prompt("Nome da nova capa (por exemplo: «Outubro», «Coa profe»)","Capa "+(dn.capas.length+1));if(nome===null)return;
+      dn.capas.push({nome:nome.trim()||("Capa "+(dn.capas.length+1)),on:true,paxs:{}});dn.activa=dn.capas.length-1;anotGardaTodo(dn);pintaCapas();
+      if(!anot.on){anot.on=true;document.getElementById("btnAnot").classList.add("on");document.getElementById("visor").classList.add("anot");}return;
+    case "capa-ver":var dv=anotTodo();dv.capas[dv.activa].on=!dv.capas[dv.activa].on;anotGardaTodo(dv);pintaCapas();anotRedebuxaTodo();return;
+    case "anot-tog":anot.on=!anot.on;b.classList.toggle("on",anot.on);document.getElementById("visor").classList.toggle("anot",anot.on);return;
+    case "anot-cor":anot.cor=anot.cores[(anot.cores.indexOf(anot.cor)+1)%anot.cores.length];b.style.background=anot.cor;return;
+    case "anot-undo":var nu=anot.ult||anotVisible(),du=anotCarga();if(du[nu]&&du[nu].length){du[nu].pop();anotGarda(du);anotRedebuxa(nu);}return;
+    case "anot-clear":var nc=anotVisible(),dc=anotCarga();if(dc[nc]&&dc[nc].length&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Confirmar (páx. "+nc+")";setTimeout(function(){delete b.dataset.ok;b.textContent="Limpar";},3000);return;}
+      delete dc[nc];anotGarda(dc);anotRedebuxa(nc);delete b.dataset.ok;b.textContent="Limpar";return;
+    case "zoom-mais":visorZoom=Math.min(3,visorZoom+.5);aplicaZoom();return;
+    case "zoom-menos":visorZoom=Math.max(1,visorZoom-.5);aplicaZoom();return;
+    case "nota":soa(440*Math.pow(2,(+b.dataset.m-69)/12),1.8);return;
+    case "metro":if(metro){paraMetro();b.textContent="Iniciar";}else{arrincaMetro(o.bpm||80);b.textContent="Parar";}return;
+    default:return;
+  }
+  pinta();
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches('.verso.toc')){e.preventDefault();e.target.click();}
+});
+document.addEventListener("change",function(e){
+  var ds=e.target.dataset||{};
+  if(ds.imx){if(e.target.files&&e.target.files[0])redimensiona(e.target.files[0],function(u){datos.imaxes[ds.imx]=u;gardar();pinta();});return;}
+  if(ds.pdfin){var op=actual();if(op&&e.target.files&&e.target.files.length)subePdfs(op,e.target.files);return;}
+  if(e.target.id==="selCapa"){var dc2=anotTodo();dc2.activa=+e.target.value;anotGardaTodo(dc2);pintaCapas();return;}
+  if(e.target.id==="karaRef"){kara.ref=+e.target.value;kara.cursor=0;kara.sync=false;kara.acum=0;kara.corre=false;pinta();return;}
+  if(ds.faseId){var of=obraPorId(ds.faseId);if(of){of.fases[ds.f]=e.target.checked;gardar();}return;}
+  if(ds.ses){var ss=sesPorId(vista.sesId);if(ss){ss[ds.ses]=e.target.value;gardar();}return;}
+  if(ds.sesmin!==undefined){var sm=sesPorId(vista.sesId);if(sm&&sm.obras[+ds.sesmin]){sm.obras[+ds.sesmin].min=Math.max(0,+e.target.value||0);gardar();}return;}
+  if(ds.clase!==undefined){datos.horario.clases[+ds.clase].hora=e.target.value;gardar();return;}
+});
+document.addEventListener("input",function(e){
+  var ds=e.target.dataset||{};
+  if(e.target.id==="pdfBase"){datos.pdfBase=e.target.value.trim()||"partituras/";gardar();return;}
+  if(e.target.id==="busca"){vista.q=e.target.value;document.getElementById("lista").innerHTML=pintaLista();document.getElementById("chips").innerHTML=chipsMateria(vista.q.trim()?"":matSel(),"mat",false);return;}
+  if(e.target.id==="escQ"){vista.escQ=e.target.value;var sq=sesPorId(vista.sesId);if(sq)document.getElementById("escLista").innerHTML=pintaEscolla(sq);return;}
+  if(e.target.id==="bpm"){var ob=actual();if(!ob)return;ob.bpm=+e.target.value;gardar();document.getElementById("bpmOut").textContent=ob.bpm;if(metro)arrincaMetro(ob.bpm);return;}
+  if(ds.ata){var oa=obraPorId(ds.ata);if(oa){oa.ataOnde=e.target.value;gardar();}return;}
+  if(ds.ctx){var oc=actual();if(!oc||!oc.obra)return;var cx=datos.ctx[oc.obra]=datos.ctx[oc.obra]||{};
+    if(ds.ctx==="personaxes"){cx.personaxes=cx.personaxes||{};cx.personaxes[ds.per]=e.target.value;}else cx[ds.ctx]=e.target.value;gardar();return;}
+  var c=ds.campo,o=actual();if(!c||!o)return;
+  if(c==="partituras"){o.partituras=e.target.value.split("\n").map(function(x){return x.trim();}).filter(Boolean);gardar();return;}
+  o[c]=e.target.value;if(c==="num"){var nn=NUMS[o.titulo];o.orde=parseFloat(String(o.num).replace(/^[IVX]+\./,""))||(nn?nn[1]:99);}
+  gardar();
+  if(c==="titulo"){var h=document.querySelector(".cab h1");if(h)h.textContent=o.titulo;}
+});
+pinta();
+})();
+</script>
+</body>
+</html>

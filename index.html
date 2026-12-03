@@ -422,7 +422,26 @@ body.concrono #app{padding-bottom:8rem}
 .mmMetodo summary,.card summary{cursor:pointer}
 .mmMetodo .leccion{margin-top:.6rem}
 /* Respiracións */
-.rsp{font-weight:700;margin-left:.12em;color:#2E5E8C}.rsp.c{color:#C2671D}
+.rsp{display:inline-block;font-family:var(--sans,system-ui),sans-serif;font-weight:800;font-size:.72em;line-height:1;vertical-align:.55em;margin:0 .08em 0 .14em;color:#2E5E8C}
+.rsp.c{color:#C2671D;font-size:1em;vertical-align:.25em}
+.rsp.sux{opacity:.6}
+.atrilBtn{font-size:1.05rem}
+html.atrilOn,html.atrilOn body{overflow:hidden}
+#atril{position:fixed;inset:0;z-index:999;background:var(--papel);color:var(--tinta);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.atBarra{position:sticky;top:0;display:flex;align-items:center;gap:.3rem;padding:calc(.3rem + env(safe-area-inset-top,0px)) .4rem .3rem;background:var(--folla);border-bottom:1px solid var(--liña);z-index:1}
+.atBarra b{flex:1;min-width:0;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .3rem}
+.atBarra button{min-width:2.6rem;height:2.6rem;border:1px solid var(--liña);background:var(--papel);color:var(--tinta);border-radius:8px;font-weight:700;font-size:1rem;padding:0 .5rem}
+.atBarra button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.atTexto{padding:.4rem .7rem calc(3rem + env(safe-area-inset-bottom,0px));font-size:calc(var(--at) * 1rem);line-height:1.2}
+.atV{margin:0 0 .28em}
+.atO{font-weight:600;letter-spacing:-.005em;overflow-wrap:break-word}
+.atT{font-size:.5em;line-height:1.25;color:var(--tinta2);margin-top:.05em}
+.atP{font-family:var(--ipa);font-size:.5em;color:var(--veludo);line-height:1.3}
+.atSp{display:block;font-size:.38em;letter-spacing:.06em;color:var(--tinta2);margin-top:.3em}
+.atV.pe .atO{font-weight:400;color:var(--tinta2);font-style:italic;font-size:.72em}
+.atEst{height:.45em;border-bottom:1px dashed var(--liña);margin:0 0 .45em}
+@media(max-width:640px){.texto{padding:.6rem .6rem .6rem .75rem}.verso{padding:.25rem 0}.verso .o{font-size:1.32rem;line-height:1.3}.verso .tr{font-size:.95rem}.estrofa{height:.6rem}}
+
 .rsEd{margin:1rem 0}
 .rsL{display:flex;flex-wrap:wrap;align-items:center;row-gap:.3rem;margin:.6rem 0 .1rem;font-size:1.15rem}
 .rsW{padding:.15rem .3rem;border-radius:4px}
@@ -4600,7 +4619,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="25 · 28/11/2026";
+var VERSION="26 · 03/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4702,9 +4721,10 @@ function pintaTexto(o){
   var h='<div class="controis"><span class="seg"><button data-act="modo" data-v="ler" aria-pressed="true">Ler</button><button data-act="modo" data-v="kara" aria-pressed="false">Karaoke</button></span></div>'+
     '<div class="controis">'+seg("ver",vista.ver,[["ambos","Ambos"],["orix","Orixinal"],["trad","Tradución"]])+
     seg("mem",vista.mem,[["completo","Completo"],["iniciais","Iniciais"]].concat(o.emoxis?[["emoxis","Emoxis"]]:[]).concat([["oculto","Oculto"]]))+
-    (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+'</div>';
+    (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+'</div>'+
+    '<div class="controis"><button class="btn atrilBtn" data-atril="'+o.id+'">🔍 Texto grande</button></div>';
   
-  h+='<div class="texto">';var RS={};try{if(rsHai(o))mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
+  h+='<div class="texto">';var RS={};try{if(vista.rs!==false)mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
   for(var i=0;i<n;i++){
     var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),le=(E[i]||"").trim();
     if(!lo&&!lt){h+='<div class="estrofa"></div>';continue;}
@@ -5264,17 +5284,58 @@ document.addEventListener("change",function(e){
   gardar();pinta();
 });
 
+
+/* ===== Atril: texto grande para o móbil ===== */
+var AT={id:null,tam:2,tr:true,afi:false,rs:true,lock:null};
+try{var _a=JSON.parse(localStorage.getItem("cc_atril")||"null");if(_a){AT.tam=_a.tam||2;AT.tr=_a.tr!==false;AT.afi=!!_a.afi;AT.rs=_a.rs!==false;}}catch(e){}
+function atGarda(){try{localStorage.setItem("cc_atril",JSON.stringify({tam:AT.tam,tr:AT.tr,afi:AT.afi,rs:AT.rs}));}catch(e){}}
+function atPinta(){
+  var o=obraPorId(AT.id),el=document.getElementById("atril");if(!o){if(el)el.remove();return;}
+  if(!el){el=document.createElement("div");el.id="atril";el.setAttribute("role","dialog");el.setAttribute("aria-label","Texto grande");document.body.appendChild(el);document.documentElement.classList.add("atrilOn");}
+  var O=String(o.orixinal||"").split("\n"),T=String(o.traducion||"").split("\n"),P=String(o.pronuncia||"").split("\n"),RS={};
+  try{mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
+  var h='<div class="atBarra"><button data-atx="pecha" aria-label="Pechar">✕</button><b>'+esc(o.titulo)+'</b>'+
+    '<button data-atx="men" aria-label="Letra máis pequena">A−</button><button data-atx="mais" aria-label="Letra máis grande">A+</button>'+
+    '<button data-atx="tr" aria-pressed="'+AT.tr+'">Trad.</button>'+(o.pronuncia?'<button data-atx="afi" aria-pressed="'+AT.afi+'">AFI</button>':'')+'<button data-atx="rs" aria-pressed="'+AT.rs+'">V</button></div>';
+  h+='<div class="atTexto" style="--at:'+AT.tam+'">';
+  for(var i=0;i<O.length;i++){
+    var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),x=RS[i];
+    if(!lo&&!lt){h+='<div class="atEst"></div>';continue;}
+    var sp=x&&x.sp&&MM_SP.test(lo)?'<span class="atSp">'+esc(x.sp)+'</span>':'';
+    var txt=x?(AT.rs&&x.mia?mmConResp(o,x):esc(x.o)):esc(lo.replace(/\([a-zà-ú][^)]{0,90}\)\s*/g,""));
+    if(!txt.trim()){continue;}
+    h+='<div class="atV'+(x&&!x.mia?' pe':'')+'">'+sp+'<div class="atO">'+txt+'</div>'+(AT.afi&&lp?'<div class="atP">'+esc(lp.replace(/^[A-ZÁÉÍÓÚ ]{3,}\.\s*/,""))+'</div>':'')+(AT.tr&&lt?'<div class="atT">'+esc(lt.replace(MM_SP,"").replace(/\([a-zà-ú][^)]{0,90}\)\s*/g,""))+'</div>':'')+'</div>';
+  }
+  el.innerHTML=h+'</div>';
+}
+function atAbre(id){AT.id=id;atPinta();var el=document.getElementById("atril");if(el)el.scrollTop=0;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){AT.lock=l;}).catch(function(){});}catch(e){}}
+function atPecha(){AT.id=null;var el=document.getElementById("atril");if(el)el.remove();document.documentElement.classList.remove("atrilOn");try{if(AT.lock){AT.lock.release();AT.lock=null;}}catch(e){}}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-atril]");if(b){atAbre(b.dataset.atril);return;}
+  b=e.target.closest("[data-atx]");if(!b)return;var a=b.dataset.atx,el=document.getElementById("atril"),y=el?el.scrollTop:0;
+  if(a==="pecha"){atPecha();return;}
+  if(a==="mais")AT.tam=Math.min(4,Math.round((AT.tam+.25)*100)/100);
+  if(a==="men")AT.tam=Math.max(1.1,Math.round((AT.tam-.25)*100)/100);
+  if(a==="tr")AT.tr=!AT.tr;if(a==="afi")AT.afi=!AT.afi;if(a==="rs")AT.rs=!AT.rs;
+  atGarda();atPinta();el=document.getElementById("atril");if(el)el.scrollTop=y;
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&AT.id)atPecha();});
 /* ===== Respiracións e frases ===== */
 /* marcas: d.resp[obraId]["chave|palabra"] = "r" (respiración) ou "c" (respiro rápido) */
 function rsM(o){var d=mmD();if(!d.resp)d.resp={};return d.resp[o.id]||{};}
 function rsHai(o){return Object.keys(rsM(o)).length>0;}
-function rsMarca(o,x,w){return rsM(o)[x.k+"|"+w]||"";}
-function rsSim(m){return m==="r"?'<span class="rsp r" title="Respiración">∨</span>':m==="c"?'<span class="rsp c" title="Respiro rápido">’</span>':'';}
+var RS_SUX={};
+function rsSuxMap(o){var c=RS_SUX[o.id];if(c&&c.t===o.orixinal&&c.r===mmRol(o))return c.m;var m={};
+  mmLinhas(o).forEach(function(x){if(!x.mia)return;var W=mmPalabras(x.o);W.forEach(function(w,i){if(/[.!?;:…]["»”)]*$/.test(w))m[x.k+"|"+i]="r";else if(/,["»”)]*$/.test(w))m[x.k+"|"+i]="c";});});
+  RS_SUX[o.id]={t:o.orixinal,r:mmRol(o),m:m};return m;}
+function rsEf(o){return rsHai(o)?rsM(o):rsSuxMap(o);}
+function rsMarca(o,x,w){return rsEf(o)[x.k+"|"+w]||"";}
+function rsSim(m,sux){return m==="r"?'<span class="rsp r'+(sux?' sux':'')+'" title="Respiración'+(sux?' (proposta)':'')+'">V</span>':m==="c"?'<span class="rsp c'+(sux?' sux':'')+'" title="Respiro rápido'+(sux?' (proposta)':'')+'">’</span>':'';}
 /* verso coas marcas; fn transforma cada palabra (para ocultar) */
-function mmConResp(o,x,fn){var W=mmPalabras(x.o);return W.map(function(w,i){return (fn?fn(w,i):esc(w))+rsSim(rsMarca(o,x,i));}).join(" ");}
+function mmConResp(o,x,fn){var W=mmPalabras(x.o),sx=!rsHai(o);return W.map(function(w,i){return (fn?fn(w,i):esc(w))+rsSim(rsMarca(o,x,i),sx);}).join(" ");}
 /* frases: anacos entre respiracións, só de versos teus; cortan tamén os pés doutros personaxes e as estrofas */
 function mmFrases(o){
-  var L=mmLinhas(o),F=[],cur=null,hai=rsHai(o),est=-1,prevMia=true;
+  var L=mmLinhas(o),F=[],cur=null,hai=Object.keys(rsEf(o)).length>0,est=-1,prevMia=true;
   function pecha(){if(cur&&cur.p.length){F.push(cur);}cur=null;}
   L.forEach(function(x){
     if(!x.mia){pecha();prevMia=false;return;}
@@ -5306,17 +5367,17 @@ function mmPintaResp(o){
   var L=mmLinhas(o),hai=rsHai(o),F=mmFrases(o),ph={};
   F.forEach(function(f,fi){f.p.forEach(function(z){ph[z.x.k+"|"+z.i]=fi;});});
   var h='<button class="volver" style="display:inline-block" data-mm="obra" data-id="'+o.id+'">‹ '+esc(o.titulo)+'</button><h1 class="pax-tit">🌬️ Respiracións</h1>'+
-    '<p class="axuda">Toca o oco despois dunha palabra: <b>∨</b> respiración, <b>’</b> respiro rápido, e outra vez para quitala. Cada cor é unha frase dun só alento. Márcao coa partitura diante: onde respiras depende da música, non só das comas.</p>';
+    '<p class="axuda">Toca o oco despois dunha palabra: <b>V</b> respiración, <b>’</b> respiro rápido, e outra vez para quitala. Cada cor é unha frase dun só alento. Márcao coa partitura diante: onde respiras depende da música, non só das comas.</p>';
   h+='<div class="controis" style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn sec" data-mm="rsprop" data-id="'+o.id+'">'+(hai?'Volver a propor dende as comas':'Propor dende a puntuación')+'</button>'+
     (hai?'<button class="btn" data-mm="frases" data-id="'+o.id+'">Practicar por frases</button>':'')+'</div>';
-  if(!hai)h+='<p class="aviso">Aínda sen marcas: agora cada verso conta como unha frase. Pide a proposta e corríxea, ou marca ti dende cero.</p>';
+  if(!hai)h+='<p class="aviso">Estas marcas son unha proposta automática dende a puntuación (máis claras). Cando toques un oco pasan a ser túas e xa podes corrixilas.</p>';
   h+='<div class="rsEd">';var est=-1;
   L.forEach(function(x){
     if(x.est!==est&&est>=0)h+='<div class="estrofa"></div>';est=x.est;
     if(!x.mia){h+='<div class="mmEpe"><small>'+esc(x.sp)+'</small> '+esc(x.o)+'</div>';return;}
     var W=mmPalabras(x.o);
     h+='<div class="rsL">'+W.map(function(w,i){var m=rsMarca(o,x,i),fi=ph[x.k+"|"+i];
-      return '<span class="rsW f'+(fi%4)+'">'+esc(w)+'</span><button class="rsG '+(m||"")+'" data-mm="rsgap" data-id="'+o.id+'" data-k="'+esc(x.k)+'" data-w="'+i+'" aria-label="Marca despois de '+esc(w)+'">'+(m==="r"?"∨":m==="c"?"’":"")+'</button>';}).join("")+'</div>'+
+      return '<span class="rsW f'+(fi%4)+'">'+esc(w)+'</span><button class="rsG '+(m||"")+'" data-mm="rsgap" data-id="'+o.id+'" data-k="'+esc(x.k)+'" data-w="'+i+'" aria-label="Marca despois de '+esc(w)+'">'+(m==="r"?"V":m==="c"?"’":"")+'</button>';}).join("")+'</div>'+
       (x.t?'<div class="rsT">'+esc(x.t)+'</div>':'');
   });
   h+='</div>';
@@ -5335,7 +5396,7 @@ function mmPintaFrases(){
   var h='<div class="mmSesCab"><button class="x" data-mm="rsed" data-id="'+o.id+'">Saír</button><div class="plBarra" style="flex:1"><i style="width:'+Math.round(s.i/F.length*100)+'%"></i></div><span class="axuda">'+(s.i+1)+'/'+F.length+'</span></div>'+
     '<p class="mmOb">'+esc(o.titulo)+' · <b>por frases</b></p>';
   h+=ant?'<div class="mmPe">'+esc(ant.txt)+rsSim(ant.fin)+'</div>':'<div class="mmPe mmIni">Comezo</div>';
-  h+='<p class="mmGuia">'+(ant&&ant.fin==="c"?'Respiro rápido ’ e di a frase seguinte dun alento':'Respira ∨ e di a frase seguinte dun alento')+'</p>';
+  h+='<p class="mmGuia">'+(ant&&ant.fin==="c"?'Respiro rápido ’ e di a frase seguinte dun alento':'Respira (V) e di a frase seguinte dun alento')+'</p>';
   var trad=f.L.map(function(x){return x.t;}).filter(Boolean).join(" / ");
   if(s.rev){
     h+='<div class="mmVerso">'+esc(txt)+rsSim(f.fin)+mmOu(txt,lang)+'</div>'+(trad?'<div class="mmTr">'+esc(trad)+'</div>':'')+
@@ -5361,7 +5422,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-mm]");if(!b)return;var a=b.dataset.mm,id=b.dataset.id,d=mmD();
   if(a==="rsed"){vista.pant="memoria";MM.modo="resp";MM.ob=id;MM.fr=null;pinta();}
   else if(a==="rsprop"){var o=obraPorId(id);if(rsHai(o)&&!b.dataset.ok){b.dataset.ok="1";b.textContent="Confirmar: substitúe as túas marcas";return;}rsPropor(o);gardar();mmRePinta();}
-  else if(a==="rsgap"){if(!d.resp)d.resp={};var m=d.resp[id]=d.resp[id]||{},k=b.dataset.k+"|"+b.dataset.w,v=m[k];m[k]=!v?"r":v==="r"?"c":"";if(!m[k])delete m[k];gardar();mmRePinta();}
+  else if(a==="rsgap"){if(!d.resp)d.resp={};var o7=obraPorId(id);if(!rsHai(o7))d.resp[id]=JSON.parse(JSON.stringify(rsSuxMap(o7)));var m=d.resp[id]=d.resp[id]||{},k=b.dataset.k+"|"+b.dataset.w,v=m[k];m[k]=!v?"r":v==="r"?"c":"";if(!m[k])delete m[k];gardar();mmRePinta();}
   else if(a==="frases"){vista.pant="memoria";MM.modo="frases";MM.fr={id:id,i:0,rev:false,ok:0,mal:[],ax:false,tr:true};pinta();}
   else if(a==="destfr"){MM.fr.rev=true;pinta();}
   else if(a==="frval"){if(b.dataset.v==="1")MM.fr.ok++;else MM.fr.mal.push(MM.fr.i);MM.fr.i++;MM.fr.rev=false;pinta();}

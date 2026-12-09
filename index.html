@@ -425,6 +425,8 @@ body.concrono #app{padding-bottom:8rem}
 .rsp{display:inline-block;font-family:var(--sans,system-ui),sans-serif;font-weight:800;font-size:.72em;line-height:1;vertical-align:.55em;margin:0 .08em 0 .14em;color:#2E5E8C}
 .rsp.c{color:#C2671D;font-size:1em;vertical-align:.25em}
 .rsp.sux{opacity:.6}
+.emoBox{background:var(--marca);border-radius:8px;padding:.6rem .8rem;margin:0 0 .7rem;font-size:.95rem;line-height:1.35}
+.atEmo{font-size:.42em;line-height:1.3;color:var(--tinta2);margin:.2em 0 .6em;font-weight:400}
 .atrilBtn{font-size:1.05rem}
 html.atrilOn,html.atrilOn body{overflow:hidden}
 #atril{position:fixed;inset:0;z-index:999;background:var(--papel);color:var(--tinta);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -4412,7 +4414,13 @@ function v16(d){
   d.obras.forEach(function(o){if(o.titulo==="Aquí neste sitio, sitio"&&!String(o.orixinal||"").trim()){o.orixinal="Aquí neste sitio, la la la la,\naquí neste sitio canto, la la la la,\naquí teño os meus amores, la la la la,\nque lles quero tanto, tanto.\n\nQuen te me dera, meniña,\nmeniña, quen te me dera,\nquen te me dera, meniña,\nsentada aquí nesta pedra.\n\nAh, escribir e non firmare,\ncomo escribir no vento.\nQuen me dera a min saber\nonde tes o pensamento.\n\nNon vén…\nTanto afán por vela\nnunca sentín.\nO seu tardar\nmorte é para min.";o.traducion="Aquí en este sitio, la la la la,\naquí en este sitio canto, la la la la,\naquí tengo a mis amores, la la la la,\nque tanto, tanto quiero.\n\nQuién te tuviera, niña,\nniña, quién te tuviera,\nquién te tuviera, niña,\nsentada aquí en esta piedra.\n\nAh, escribir y no firmar,\ncomo escribir en el viento.\nOjalá supiera yo\ndónde tienes el pensamiento.\n\nNo viene…\nTanto afán por verla\nnunca sentí.\nSu tardanza\nes muerte para mí.";}});
   d.v=16;return d;
 }
-function migra(d){return v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d)))))))))))))));}
+function v17(d){
+  if((d.v||1)>=17)return d;
+  var E={"El sampedrino": "Soidade contada con orgullo a un amigo → desengano sereno.\nCambio: «San Pedro de mi vida…». Ata aí falas cara a cara co aparcero, case con retranca; dende aí miras lonxe e asumes que ninguén te espera.", "Los desencuentros": "Anhelo ↔ frustración.\nAnhelo cando a ves na outra beira; frustración cando o río non te deixa pasar («No pude ni atravesar»). Volves ao anhelo en «Te busco porque te quiero». Ela está ao fondo da sala; dás un paso e detéñeste.", "Vidala del secadal": "Despedida digna → soidade aceptada.\nCambio: «Solo me iré». Antes aínda lle falas a ela, con orgullo ferido; despois falas contigo mesmo, en calma. Moi pouco movemento.", "Abismo de sed": "Melancolía → calor e alegría.\nCambio: «Soy tucumano, soy un cantor». Comezas recollido, coa tristeza pedindo viño; despois ábreste ao público e remata en celebración.", "El forastero": "Ironía amarga ↔ fraternidade.\nAs estrofas, con ironía e algo de denuncia, de fronte ao público. Cada estribillo («Come mi pan, hermano…») é outra voz: cálida, ofrecendo co xesto a unha persoa concreta.", "La siempre viva": "Tenrura do recordo ↔ desengano.\n«Creía yo…» é o pasado: luz, mirada alta, media sorrisa. «Creía. Mal creía» é o presente: quebra seca, mirada baixa. O último estribillo, máis íntimo ca o primeiro."};
+  d.obras.forEach(function(o){if(E[o.titulo]&&!o.emocion)o.emocion=E[o.titulo];});
+  d.v=17;return d;
+}
+function migra(d){return v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d))))))))))))))));}
 function cargar(){
   try{var r=localStorage.getItem(CLAVE);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.obras)){d=migra(d);try{localStorage.setItem(CLAVE,JSON.stringify(d));}catch(e2){}return d;}}}catch(e){}
   return migra({curso:"2026–27",obras:semente()});
@@ -4624,7 +4632,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="26 · 03/12/2026";
+var VERSION="27 · 09/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4729,6 +4737,7 @@ function pintaTexto(o){
     (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+'</div>'+
     '<div class="controis"><button class="btn atrilBtn" data-atril="'+o.id+'">🔍 Texto grande</button></div>';
   
+  if(o.emocion)h+='<div class="emoBox"><b>🎭</b> '+esc(o.emocion).replace(/\n/g,"<br>")+'</div>';
   h+='<div class="texto">';var RS={};try{if(vista.rs!==false)mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
   for(var i=0;i<n;i++){
     var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),le=(E[i]||"").trim();
@@ -4745,7 +4754,7 @@ function pintaTexto(o){
 }
 function pintaCtx(o){
   var c=CTX[o.obra]||null,ed=datos.ctx[o.obra]||{},per=(o.personaxe||"").split(/[,;]| con /)[0].trim();
-  var h='<h3 style="margin-top:0">O momento</h3><label class="campo">Que pasa, a quen lle canta, que quere<textarea data-campo="contexto" style="min-height:6rem">'+esc(o.contexto)+'</textarea></label>';
+  var h='<h3 style="margin-top:0">🎭 Emoción</h3><label class="campo">Unha ou dúas emocións e onde cambia<textarea data-campo="emocion" style="min-height:5rem">'+esc(o.emocion||"")+'</textarea></label><h3>O momento</h3><label class="campo">Que pasa, a quen lle canta, que quere<textarea data-campo="contexto" style="min-height:6rem">'+esc(o.contexto)+'</textarea></label>';
   var pt=(ed.personaxes&&ed.personaxes[per])!==undefined?ed.personaxes[per]:(c&&c.personaxes[per])||"";
   if(per)h+='<h3>O personaxe: '+esc(per)+'</h3><label class="campo"><textarea data-ctx="personaxes" data-per="'+esc(per)+'" style="min-height:6rem" placeholder="Quen é, que quere, como é a súa voz">'+esc(pt)+'</textarea></label>';
   if(o.obra){
@@ -4906,6 +4915,8 @@ function mmD(){
     datos.memo=m;
   }
   var d=datos.memo;["plan","l","ens","esc","dias","rol","cap","hist"].forEach(function(k){if(!d[k])d[k]={};});
+  if(!d.g21){var G21=["El sampedrino","Los desencuentros","Vidala del secadal","Abismo de sed","El forastero","La siempre viva"];
+    datos.obras.forEach(function(o){var k=G21.indexOf(o.titulo);if(k<0)return;if(!d.plan[o.id]||d.plan[o.id].p!==1)d.plan[o.id]={p:1,ord:10+k,data:"2026-12-21"};else if(!d.plan[o.id].data||d.plan[o.id].data<"2026-12-09")d.plan[o.id].data="2026-12-21";});d.g21=1;}
   try{var au=audActual();if(au&&au.data>=hoxe())au.obras.forEach(function(id){if(!d.plan[id])d.plan[id]={p:1,ord:50,data:au.data};else if(!d.plan[id].data)d.plan[id].data=au.data;});}catch(e){}if(!d.cfg)d.cfg={nov:8,max:60,ritmo:1};
   return d;
 }
@@ -5014,6 +5025,7 @@ function pintaMemoria(){
   });
   var fora=datos.obras.filter(function(o){return !d.plan[o.id]&&o.orixinal;});
   if(fora.length)h+='<label class="campo" style="margin-top:1rem">Engadir ao plan<select data-mmc="engadir"><option value="">Escolle unha obra…</option>'+fora.map(function(o){return '<option value="'+o.id+'">'+esc(o.titulo)+(o.obra&&o.obra!==o.titulo?' ('+esc(o.obra)+')':'')+'</option>';}).join("")+'</select></label>';
+  h+='<details class="card"><summary><b>Pegar os textos de varias obras dunha vez</b></summary><p class="axuda">Pega un bloque co título de cada obra nunha liña e o seu texto debaixo, coma cando mos pasas por mensaxe. Énchense só as obras que aínda non teñen texto.</p><textarea id="mmImp" style="width:100%;min-height:10rem"></textarea><label class="grupo"><input type="checkbox" id="mmImpS"> Substituír tamén os textos que xa haxa</label><p><button class="btn" data-mm="importar">Repartir os textos</button> <span id="mmImpR" class="axuda"></span></p></details>';
   h+='<details class="card mmMetodo"><summary><b>O plan de traballo</b></summary>'+MM_METODO+'</details>';
   h+='<details class="card"><summary><b>Axustes da memoria</b></summary><div class="dous" style="margin-top:.6rem"><label class="campo">Versos novos por día<input type="number" min="2" max="30" data-mmc="nov" value="'+(d.cfg.nov||8)+'"></label>'+
     '<label class="campo">Versos novos de prioridade 2 mentres hai urxentes<input type="number" min="0" max="20" data-mmc="nov2" value="'+(d.cfg.nov2==null?3:d.cfg.nov2)+'"></label><label class="campo">Máximo de repasos por sesión<input type="number" min="10" max="200" data-mmc="max" value="'+(d.cfg.max||60)+'"></label></div>'+
@@ -5242,6 +5254,11 @@ document.addEventListener("click",function(e){
     case "cap":var d9=mmD(),fk=b.dataset.fk,cp=b.dataset.c;if(!d9.cap[id])d9.cap[id]={};if(!d9.cap[id][fk])d9.cap[id][fk]={};var v9=((d9.cap[id][fk][cp]||0)+1)%4;if(v9)d9.cap[id][fk][cp]=v9;else delete d9.cap[id][fk][cp];mmHist();gardar();
       b.className="mmC l"+v9;var tt=b.closest(".mmMat");if(tt){var pcEl=document.querySelector('[data-pcobra="'+id+'"]');if(pcEl)pcEl.textContent=mmTotal(obraPorId(id))+'%';}return;
     case "mmgraf":MM.graf=b.dataset.v;break;
+    case "importar":(function(){var ta=document.getElementById("mmImp"),sub=document.getElementById("mmImpS").checked,out=document.getElementById("mmImpR");if(!ta||!ta.value.trim())return;
+      var nm=function(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ]+/g,"");},M={};datos.obras.forEach(function(o){M[nm(o.titulo)]=o;});
+      var cur=null,bl={},ord=[];ta.value.split("\n").forEach(function(l){var o=M[nm(l)];if(l.trim()&&o){cur=o;bl[o.id]=[];ord.push(o);}else if(cur)bl[cur.id].push(l.replace(/\s+$/,""));});
+      var feitas=[],saltadas=[];ord.forEach(function(o){var t=bl[o.id].join("\n").replace(/^\n+|\n+$/g,"").replace(/\n{3,}/g,"\n\n");if(!t)return;if(o.orixinal&&o.orixinal.trim()&&!sub){saltadas.push(o.titulo);return;}o.orixinal=t;feitas.push(o.titulo);});
+      gardar();out.textContent=(feitas.length?"Feito: "+feitas.join(", ")+". ":"Non recoñecín ningún título. ")+(saltadas.length?"Xa tiñan texto: "+saltadas.join(", ")+".":"");if(feitas.length)setTimeout(pinta,1600);})();return;
     case "mmprio":MM.mprio=+b.dataset.v;break;
     case "plan":ccPara();MM.modo="plan";MM.ses=null;break;
     case "obra":ccPara();MM.modo="obra";MM.ob=id;break;
@@ -5302,7 +5319,7 @@ function atPinta(){
   var h='<div class="atBarra"><button data-atx="pecha" aria-label="Pechar">✕</button><b>'+esc(o.titulo)+'</b>'+
     '<button data-atx="men" aria-label="Letra máis pequena">A−</button><button data-atx="mais" aria-label="Letra máis grande">A+</button>'+
     '<button data-atx="tr" aria-pressed="'+AT.tr+'">Trad.</button>'+(o.pronuncia?'<button data-atx="afi" aria-pressed="'+AT.afi+'">AFI</button>':'')+'<button data-atx="rs" aria-pressed="'+AT.rs+'">V</button></div>';
-  h+='<div class="atTexto" style="--at:'+AT.tam+'">';
+  h+='<div class="atTexto" style="--at:'+AT.tam+'">'+(o.emocion?'<div class="atEmo">🎭 '+esc(o.emocion.split("\n")[0])+'</div>':'');
   for(var i=0;i<O.length;i++){
     var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),x=RS[i];
     if(!lo&&!lt){h+='<div class="atEst"></div>';continue;}

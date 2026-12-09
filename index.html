@@ -456,6 +456,8 @@ html.atrilOn,html.atrilOn body{overflow:hidden}
 .atSeg{display:block;width:100%;margin:1.2rem 0 0;padding:.9rem;font-size:1.1rem;font-weight:700;border:2px solid currentColor;background:none;color:inherit;border-radius:10px}
 #atril .rsp{font-size:.6em}
 .chuBtn{font-size:1.1rem}
+.semSinc{display:flex;flex-direction:column;width:100%;text-align:left;background:#E8F0F8;color:#17273A;border:2px dashed #2E5E8C;border-radius:10px;padding:.6rem .8rem;margin:0 0 .8rem;font-size:1rem}
+.semSinc small{font-size:.82rem;color:#2E5E8C}
 .semChu{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .8rem}
 .semChu button{flex:1;min-width:8rem;border:2px solid var(--tinta);background:var(--folla);color:var(--tinta);border-radius:10px;padding:.7rem .6rem;font-weight:700;font-size:1rem;text-align:left}
 .semChu small{display:block;font-weight:400;color:var(--tinta2);font-size:.8rem}
@@ -4484,36 +4486,34 @@ function sbCarga(){
 }
 function sbAnotRecolle(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("caderno-canto-anot:")===0)o[k]=localStorage.getItem(k);}}catch(e){}return o;}
 function sbAnotRestaura(o){if(!o)return;try{for(var k in o)localStorage.setItem(k,o[k]);}catch(e){}}
+function sbAct(){var c=sbCfg();return !!(c.clave&&c.clave.length>=8);}
+function sbHora(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
 function sbSube(){
-  if(!SB.cli||!SB.ses)return Promise.resolve();
+  if(!SB.cli||!sbAct())return Promise.resolve();
   var d=JSON.parse(JSON.stringify(datos));delete d.crono;d._anot=sbAnotRecolle();
   sbEstado("Gardando na nube…");
-  return SB.cli.from("cc_caderno").upsert({user_id:SB.ses.user.id,datos:d,actualizado:new Date().toISOString()}).then(function(r){
+  return SB.cli.rpc("cc_sinc_garda",{p_clave:sbCfg().clave,p_datos:d}).then(function(r){
     if(r.error){sbEstado("Erro ao gardar: "+r.error.message);return;}
-    SB.ult=new Date();sbEstado("Sincronizado ás "+("0"+SB.ult.getHours()).slice(-2)+":"+("0"+SB.ult.getMinutes()).slice(-2)+" · "+SB.ses.user.email);});
+    SB.ult=new Date();sbEstado("✓ Gardado na nube ás "+sbHora());});
 }
-function sbProgramaSubida(){if(!SB.ses)return;if(SB.temp)clearTimeout(SB.temp);SB.temp=setTimeout(sbSube,4000);}
+function sbProgramaSubida(){if(!sbAct())return;if(SB.temp)clearTimeout(SB.temp);SB.temp=setTimeout(function(){sbCarga().then(sbSube);},4000);}
 function sbBaixa(forzar){
-  if(!SB.cli||!SB.ses)return Promise.resolve();
-  return SB.cli.from("cc_caderno").select("datos,actualizado").eq("user_id",SB.ses.user.id).maybeSingle().then(function(r){
+  if(!SB.cli||!sbAct())return Promise.resolve();
+  return SB.cli.rpc("cc_sinc_le",{p_clave:sbCfg().clave}).then(function(r){
     if(r.error){sbEstado("Erro ao ler: "+r.error.message);return;}
-    if(!r.data){sbEstado("Conectado. Aínda non hai copia na nube: subo a deste dispositivo.");sbMarcaVinc();return sbSube();}
-    var rem=r.data.datos||{};
+    var fila=r.data&&r.data[0];
+    if(!fila){sbEstado("Aínda non había nada na nube con este contrasinal: subo o deste dispositivo.");sbMarcaVinc();return sbSube();}
+    var rem=fila.datos||{};
     if(!sbVinc()){forzar=true;sbMarcaVinc();}
     if(forzar||(+rem._ts||0)>(+datos._ts||0)){
       sbAnotRestaura(rem._anot);delete rem._anot;datos=migra(rem);try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}
-      sbEstado("Descargada a versión da nube.");pinta();
+      sbEstado("✓ Traída a versión da nube ás "+sbHora());pinta();
     }else if((+rem._ts||0)<(+datos._ts||0))return sbSube();
-    else sbEstado("Todo ao día · "+SB.ses.user.email);
+    else sbEstado("✓ Todo ao día ("+sbHora()+")");
   });
 }
-function sbInicia(){
-  sbCarga().then(function(cli){if(!cli)return;
-    cli.auth.getSession().then(function(r){SB.ses=r.data&&r.data.session;if(SB.ses){sbEstado("Conectado como "+SB.ses.user.email);sbBaixa(false);}else sbEstado("Sen iniciar sesión.");});
-    cli.auth.onAuthStateChange(function(ev,ses){var era=!!SB.ses;SB.ses=ses;if(ses&&!era){sbEstado("Conectado como "+ses.user.email);sbBaixa(false);}if(!ses)sbEstado("Sen iniciar sesión.");});
-  });
-}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&SB.ses){if(SB.temp){clearTimeout(SB.temp);SB.temp=null;}sbSube();}else if(SB.ses)sbBaixa(false);});
+function sbInicia(){if(!sbAct())return;sbCarga().then(function(cli){if(cli)sbBaixa(false);});}
+document.addEventListener("visibilitychange",function(){if(!sbAct())return;if(document.visibilityState==="hidden"){if(SB.temp){clearTimeout(SB.temp);SB.temp=null;}sbCarga().then(sbSube);}else sbCarga().then(function(){sbBaixa(false);});});
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function actual(){return obraPorId(vista.id);}
 function obraPorId(id){for(var i=0;i<datos.obras.length;i++)if(datos.obras[i].id===id)return datos.obras[i];return null;}
@@ -4663,7 +4663,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="30 · 09/12/2026";
+var VERSION="31 · 09/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4672,12 +4672,9 @@ function pintaAxustes(){
   h+='</div>';
   h+='<div class="card"><h3>Partituras en liña</h3><label class="campo">Carpeta ou enderezo<input type="text" id="pdfBase" value="'+esc(datos.pdfBase)+'" placeholder="partituras/"></label></div>';
   var sc=sbCfg();
-  h+='<div class="card"><h3>☁️ Sincronizar entre dispositivos</h3><p class="axuda">Opcional. Garda os teus datos e anotacións en Supabase para ter o mesmo no iPad e no móbil. Só funciona na versión publicada en Vercel.</p>'+
-    '<details><summary class="axuda">Avanzado: proxecto de Supabase</summary><label class="campo">Project URL<input type="text" id="sbUrl" value="'+esc(sc.url||"")+'"></label>'+
-    '<label class="campo">Clave anon (public)<input type="text" id="sbKey" value="'+esc(sc.key||"")+'" placeholder="eyJhbGci…"></label></details>'+
-    (SB.ses?'':'<p class="axuda">Conecta primeiro o dispositivo que ten os datos bos (o móbil) e despois o iPad: a primeira vez que se conecta un dispositivo novo, trae o que hai na nube.</p>')+
-    (SB.ses?'<p style="margin:.2rem 0 .6rem"><b>'+esc(SB.ses.user.email)+'</b></p><div class="fila"><button class="btn" data-act="sb-sube">Subir agora</button><button class="btn sec" data-act="sb-baixa">Traer da nube</button><button class="x" data-act="sb-sae">Pechar sesión</button></div>'
-      :'<label class="campo">O teu correo<input type="email" id="sbEmail" value="'+esc(sc.email||"")+'" placeholder="nome@exemplo.com"></label><div class="fila"><button class="btn" data-act="sb-entra">Enviar ligazón de acceso</button></div>')+
+  h+='<div class="card" id="sbCard"><h3>☁️ Móbil e iPad co mesmo contido</h3>'+
+    (sbAct()?'<p style="margin:.2rem 0 .6rem"><b>Este dispositivo está conectado.</b> Os cambios súbense sós uns segundos despois de facelos.</p><div class="fila" style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn" data-act="sb-sube">Subir agora</button><button class="btn sec" data-act="sb-baixa">Traer da nube</button><button class="x" data-act="sb-sae">Desconectar</button></div>'
+     :'<p class="axuda">Inventa un contrasinal (polo menos 8 letras ou números) e escribe o mesmo no móbil e no iPad. Non fai falta correo nin conta. Conecta primeiro o dispositivo que ten os datos bos.</p><label class="campo">Contrasinal de sincronización<input type="text" id="sbClave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="p. ex. barítono-caderno-2026"></label><div class="fila"><button class="btn" data-act="sb-clave">Conectar este dispositivo</button></div>')+
     '<p class="axuda" id="sbEstado" style="margin:.6rem 0 0">'+esc(SB.estado||"")+'</p></div>';
   h+='<div class="card"><h3>Copia de seguridade</h3><p class="axuda">Os datos viven neste navegador. Exporta para ter copia, pasalos a outro dispositivo ou darllos a Claude.</p>'+
     '<div class="fila"><button class="btn" data-act="exp-fich">Gardar ficheiro</button><button class="btn sec" data-act="exportar">Copiar como texto</button></div><p id="msgExp" class="axuda"></p>'+
@@ -5640,6 +5637,7 @@ function pintaHoxe(){
     h+='</div>';
   }
   h+='</div>';
+  if(!sbAct())h+='<button class="semSinc" data-sbir="1">☁️ <b>Conecta o móbil e o iPad</b><small>Para ter os mesmos textos e progreso nos dous: só un contrasinal.</small></button>';
   /* chuletas das clases de hoxe */
   try{var chs=semClases().filter(function(z){return z.c.dia===g;}).sort(function(a,b){return mins(a.c.hora)-mins(b.c.hora);}).map(function(z){
       var ids=semObras(z.c).filter(function(o){return String(o.orixinal||"").trim()&&mmLinhas(o).some(function(x){return x.mia;});}).map(function(o){return o.id;});return {c:z.c,ids:ids};}).filter(function(z){return z.ids.length;});
@@ -5665,7 +5663,8 @@ function pintaHoxe(){
 }
 /* tira mínima: un cadro por fragmento co nivel medio de todas as capas */
 function mmMiniTira(o){var F=mmFrags(o);return '<div class="mmTira">'+F.map(function(f){var t=0;CAPAS.forEach(function(c){t+=mmNiv(o,f,c[0]);});var v=t/CAPAS.length;return '<i class="l'+(v>=2.5?3:v>=1.5?2:v>0?1:0)+'" title="'+esc(f.lab)+'"></i>';}).join("")+'</div>';}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-sem]");if(!b)return;var i=+b.dataset.sem;vista.semSel=vista.semSel===i?null:i;pinta();});
+document.addEventListener("click",function(e){var sb=e.target.closest("[data-sbir]");if(sb){vista.pant="axustes";pinta();setTimeout(function(){var c=document.getElementById("sbCard");if(c)c.scrollIntoView({block:"start"});var i=document.getElementById("sbClave");if(i)i.focus();},50);return;}
+  var b=e.target.closest("[data-sem]");if(!b)return;var i=+b.dataset.sem;vista.semSel=vista.semSel===i?null:i;pinta();});
 /* ===== v15: horario con horas, pronuncia do Police Agent, data da audición ===== */
 function v15(d){
   if((d.v||1)>=15)return d;
@@ -5708,9 +5707,12 @@ document.addEventListener("click",function(e){
       if(!c1.url||!c1.key||!c1.email){sbEstado("Enche a URL, a clave e o correo.");return;}SB.cli=null;
       sbCarga().then(function(cli){if(!cli)return;sbEstado("A enviar…");cli.auth.signInWithOtp({email:c1.email,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
         sbEstado(r.error?"Erro: "+r.error.message:"Mira o teu correo e abre a ligazón NESTE dispositivo.");});sbInicia();});return;
-    case "sb-sube":sbSube();return;
-    case "sb-baixa":sbBaixa(true);return;
-    case "sb-sae":if(SB.cli)SB.cli.auth.signOut().then(function(){SB.ses=null;pinta();});return;
+    case "sb-clave":var cv=(document.getElementById("sbClave").value||"").trim();if(cv.length<8){sbEstado("Ten que ter polo menos 8 caracteres.");return;}
+      var c2=sbCfg();c2.clave=cv;sbGardaCfg();try{localStorage.removeItem("caderno-canto-sb-vinc");}catch(e){}
+      sbEstado("Conectando…");sbCarga().then(function(cli){if(!cli)return;sbBaixa(false).then(function(){pinta();});});return;
+    case "sb-sube":sbCarga().then(sbSube);return;
+    case "sb-baixa":sbCarga().then(function(){sbBaixa(true);});return;
+    case "sb-sae":var c3=sbCfg();delete c3.clave;sbGardaCfg();try{localStorage.removeItem("caderno-canto-sb-vinc");}catch(e){}SB.estado="Desconectado.";pinta();return;
     case "esc-toggle":var eo=obraPorId(b.dataset.id);if(eo){eo.activa=eo.activa===false;gardar();}break;
     case "libro-mat":vista.pant="materia";vista.mat=b.dataset.m;datos.ui.mat=b.dataset.m;break;
     case "ex-abre":vista.pant="exer";vista.exId=b.dataset.id;break;

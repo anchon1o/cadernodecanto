@@ -429,19 +429,36 @@ body.concrono #app{padding-bottom:8rem}
 .atEmo{font-size:.42em;line-height:1.3;color:var(--tinta2);margin:.2em 0 .6em;font-weight:400}
 .atrilBtn{font-size:1.05rem}
 html.atrilOn,html.atrilOn body{overflow:hidden}
-#atril{position:fixed;inset:0;z-index:999;background:var(--papel);color:var(--tinta);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.atBarra{position:sticky;top:0;display:flex;align-items:center;gap:.3rem;padding:calc(.3rem + env(safe-area-inset-top,0px)) .4rem .3rem;background:var(--folla);border-bottom:1px solid var(--liña);z-index:1}
-.atBarra b{flex:1;min-width:0;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .3rem}
-.atBarra button{min-width:2.6rem;height:2.6rem;border:1px solid var(--liña);background:var(--papel);color:var(--tinta);border-radius:8px;font-weight:700;font-size:1rem;padding:0 .5rem}
-.atBarra button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
-.atTexto{padding:.4rem .7rem calc(3rem + env(safe-area-inset-bottom,0px));font-size:calc(var(--at) * 1rem);line-height:1.2}
-.atV{margin:0 0 .28em}
-.atO{font-weight:600;letter-spacing:-.005em;overflow-wrap:break-word}
-.atT{font-size:.5em;line-height:1.25;color:var(--tinta2);margin-top:.05em}
-.atP{font-family:var(--ipa);font-size:.5em;color:var(--veludo);line-height:1.3}
-.atSp{display:block;font-size:.38em;letter-spacing:.06em;color:var(--tinta2);margin-top:.3em}
-.atV.pe .atO{font-weight:400;color:var(--tinta2);font-style:italic;font-size:.72em}
-.atEst{height:.45em;border-bottom:1px dashed var(--liña);margin:0 0 .45em}
+#atril{position:fixed;inset:0;z-index:999;background:#fff;color:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;--t2:#555;--ln:#ccc}
+#atril.escuro{background:#000;color:#fff;--t2:#aaa;--ln:#333}
+.atBarra,.atBarra2{position:sticky;display:flex;align-items:center;gap:.3rem;padding:.3rem .4rem;background:inherit;border-bottom:1px solid var(--ln);z-index:2;transition:transform .2s,opacity .2s}
+.atBarra{top:0;padding-top:calc(.3rem + env(safe-area-inset-top,0px))}
+.atBarra2{top:3.3rem;flex-wrap:nowrap;overflow-x:auto;gap:.25rem}
+.atBarra2 button{min-width:2.3rem;height:2.4rem;font-size:.9rem;padding:0 .45rem;flex:none}
+#atril.semBarra .atBarra,#atril.semBarra .atBarra2{display:none}
+.atBarra b{flex:1;min-width:0;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .3rem}
+.atBarra b small{color:var(--t2);font-weight:400}
+.atBarra button,.atBarra2 button{min-width:2.6rem;height:2.6rem;border:1px solid var(--ln);background:inherit;color:inherit;border-radius:8px;font-weight:700;font-size:1rem;padding:0 .55rem}
+.atBarra button:disabled{opacity:.3}
+.atBarra2 button[aria-pressed="true"]{background:currentColor}
+.atBarra2 button[aria-pressed="true"]{color:inherit;background:#17273A;color:#fff;border-color:#17273A}
+#atril.escuro .atBarra2 button[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}
+.atTexto{padding:.15rem .35rem calc(4rem + env(safe-area-inset-bottom,0px));font-size:calc(var(--at) * 1rem);line-height:1.08;-webkit-font-smoothing:antialiased}
+.atV{margin:0 0 .12em}
+.atO{font-weight:650;letter-spacing:-.01em;overflow-wrap:break-word}
+.atT{font-size:.5em;line-height:1.15;color:var(--t2);margin:.02em 0 .1em}
+.atP{font-family:var(--ipa);font-size:.5em;color:#7A1F2B;line-height:1.2}
+#atril.escuro .atP{color:#E08A95}
+.atSp{display:block;font-size:.34em;letter-spacing:.06em;color:var(--t2);margin-top:.25em;line-height:1.1}
+.atV.pe .atO{font-weight:400;color:var(--t2);font-style:italic;font-size:.7em}
+.atEst{height:.3em;border-bottom:1px solid var(--ln);margin:0 0 .3em}
+.atEmo{font-size:.36em;line-height:1.25;color:var(--t2);margin:.1em 0 .4em;font-weight:400}
+.atSeg{display:block;width:100%;margin:1.2rem 0 0;padding:.9rem;font-size:1.1rem;font-weight:700;border:2px solid currentColor;background:none;color:inherit;border-radius:10px}
+#atril .rsp{font-size:.6em}
+.chuBtn{font-size:1.1rem}
+.semChu{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .8rem}
+.semChu button{flex:1;min-width:8rem;border:2px solid var(--tinta);background:var(--folla);color:var(--tinta);border-radius:10px;padding:.7rem .6rem;font-weight:700;font-size:1rem;text-align:left}
+.semChu small{display:block;font-weight:400;color:var(--tinta2);font-size:.8rem}
 @media(max-width:640px){.texto{padding:.6rem .6rem .6rem .75rem}.verso{padding:.25rem 0}.verso .o{font-size:1.32rem;line-height:1.3}.verso .tr{font-size:.95rem}.estrofa{height:.6rem}}
 
 .rsEd{margin:1rem 0}
@@ -4632,7 +4649,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="27 · 09/12/2026";
+var VERSION="28 · 09/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4711,7 +4728,7 @@ function pintaObra(){
   var ve=veciñas(o),me=matEst(o.materia);
   var h='<div class="follas"><button class="tmat" data-act="libro-mat" data-m="'+o.materia+'" style="color:'+me[1]+'"><i>'+me[0]+'</i>'+esc(nomeMateria(o.materia))+'</button>'+
     '<button data-act="abrir" data-id="'+(ve.ant?ve.ant.id:"")+'"'+(ve.ant?'':' disabled')+' aria-label="Anterior">‹</button><span class="axuda">'+ve.i+' / '+ve.n+'</span><button data-act="abrir" data-id="'+(ve.seg?ve.seg.id:"")+'"'+(ve.seg?'':' disabled')+' aria-label="Seguinte">›</button></div>'+
-    '<header class="cab" style="border-left:5px solid '+me[1]+';padding-left:.7rem"><h1>'+(o.num?'<small>'+esc(o.num)+'</small>':'')+esc(o.titulo)+'</h1><p>'+esc([sub,meta].filter(Boolean).join(" · "))+'</p>'+(enAudicion(o)?'<p><button class="btn lig" style="padding:0" data-act="pant" data-p="audicion">🎤 Na audición, '+esc(cando(enAudicion(o).data))+'</button></p>':'')+'</header>'+
+    '<header class="cab" style="border-left:5px solid '+me[1]+';padding-left:.7rem"><h1>'+(o.num?'<small>'+esc(o.num)+'</small>':'')+esc(o.titulo)+'</h1><p>'+esc([sub,meta].filter(Boolean).join(" · "))+'</p>'+(String(o.orixinal||"").trim()?'<p><button class="btn chuBtn" data-atril="'+o.id+'">📜 Chuleta</button></p>':'')+(enAudicion(o)?'<p><button class="btn lig" style="padding:0" data-act="pant" data-p="audicion">🎤 Na audición, '+esc(cando(enAudicion(o).data))+'</button></p>':'')+'</header>'+
     '<nav class="pestanas" role="tablist">'+[["texto","Texto"],["pdf","Partitura"],["pista","Pista"],["estudo","Estudo"],["ctx","Contexto"],["ficha","Ficha"]].map(function(p){
       return '<button role="tab" data-act="pest" data-p="'+p[0]+'" aria-selected="'+(vista.pest===p[0])+'">'+p[1]+'</button>';}).join("")+'</nav>';
   var f={pista:pintaPista,texto:function(o){return vista.modo==="kara"?pintaKara(o):pintaTexto(o);},ctx:pintaCtx,pdf:pintaPdf,estudo:function(o){return pintaEstudo(o)+"<h3>Gravacións e referencias</h3>"+pintaRefs(o);},ficha:function(o){return pintaFicha(o)+"<h3>Ton e pulso</h3>"+pintaTon(o);}}[vista.pest]||pintaTexto;
@@ -4735,7 +4752,7 @@ function pintaTexto(o){
     '<div class="controis">'+seg("ver",vista.ver,[["ambos","Ambos"],["orix","Orixinal"],["trad","Tradución"]])+
     seg("mem",vista.mem,[["completo","Completo"],["iniciais","Iniciais"]].concat(o.emoxis?[["emoxis","Emoxis"]]:[]).concat([["oculto","Oculto"]]))+
     (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+'</div>'+
-    '<div class="controis"><button class="btn atrilBtn" data-atril="'+o.id+'">🔍 Texto grande</button></div>';
+    '<div class="controis"><button class="btn atrilBtn" data-atril="'+o.id+'">📜 Chuleta</button></div>';
   
   if(o.emocion)h+='<div class="emoBox"><b>🎭</b> '+esc(o.emocion).replace(/\n/g,"<br>")+'</div>';
   h+='<div class="texto">';var RS={};try{if(vista.rs!==false)mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
@@ -5307,41 +5324,73 @@ document.addEventListener("change",function(e){
 });
 
 
-/* ===== Atril: texto grande para o móbil ===== */
-var AT={id:null,tam:2,tr:true,afi:false,rs:true,lock:null};
-try{var _a=JSON.parse(localStorage.getItem("cc_atril")||"null");if(_a){AT.tam=_a.tam||2;AT.tr=_a.tr!==false;AT.afi=!!_a.afi;AT.rs=_a.rs!==false;}}catch(e){}
-function atGarda(){try{localStorage.setItem("cc_atril",JSON.stringify({tam:AT.tam,tr:AT.tr,afi:AT.afi,rs:AT.rs}));}catch(e){}}
+/* ===== Chuleta (teleprompter): o texto enche a pantalla ===== */
+var AT={id:null,lista:[],tam:2,fit:true,tr:false,afi:false,rs:true,esc:false,lock:null,barra:true,t:null};
+try{var _a=JSON.parse(localStorage.getItem("cc_chuleta")||"null");if(_a){AT.tam=_a.tam||2;AT.fit=_a.fit!==false;AT.tr=!!_a.tr;AT.afi=!!_a.afi;AT.rs=_a.rs!==false;AT.esc=!!_a.esc;}}catch(e){}
+function atGarda(){try{localStorage.setItem("cc_chuleta",JSON.stringify({tam:AT.tam,fit:AT.fit,tr:AT.tr,afi:AT.afi,rs:AT.rs,esc:AT.esc}));}catch(e){}}
+function atTemTexto(o){return o&&String(o.orixinal||"").trim();}
 function atPinta(){
   var o=obraPorId(AT.id),el=document.getElementById("atril");if(!o){if(el)el.remove();return;}
-  if(!el){el=document.createElement("div");el.id="atril";el.setAttribute("role","dialog");el.setAttribute("aria-label","Texto grande");document.body.appendChild(el);document.documentElement.classList.add("atrilOn");}
+  if(!el){el=document.createElement("div");el.id="atril";el.setAttribute("role","dialog");el.setAttribute("aria-label","Chuleta");document.body.appendChild(el);document.documentElement.classList.add("atrilOn");}
+  el.className=(AT.esc?"escuro ":"")+(AT.barra?"":"semBarra");
   var O=String(o.orixinal||"").split("\n"),T=String(o.traducion||"").split("\n"),P=String(o.pronuncia||"").split("\n"),RS={};
   try{mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
-  var h='<div class="atBarra"><button data-atx="pecha" aria-label="Pechar">✕</button><b>'+esc(o.titulo)+'</b>'+
-    '<button data-atx="men" aria-label="Letra máis pequena">A−</button><button data-atx="mais" aria-label="Letra máis grande">A+</button>'+
-    '<button data-atx="tr" aria-pressed="'+AT.tr+'">Trad.</button>'+(o.pronuncia?'<button data-atx="afi" aria-pressed="'+AT.afi+'">AFI</button>':'')+'<button data-atx="rs" aria-pressed="'+AT.rs+'">V</button></div>';
-  h+='<div class="atTexto" style="--at:'+AT.tam+'">'+(o.emocion?'<div class="atEmo">🎭 '+esc(o.emocion.split("\n")[0])+'</div>':'');
+  var pos=AT.lista.indexOf(o.id),n=AT.lista.length;
+  var h='<div class="atBarra"><button data-atx="pecha" aria-label="Pechar">✕</button>'+
+    (n>1?'<button data-atx="ant" aria-label="Obra anterior"'+(pos<=0?' disabled':'')+'>‹</button>':'')+
+    '<b>'+esc(o.titulo)+(n>1?' <small>'+(pos+1)+'/'+n+'</small>':'')+'</b>'+
+    (n>1?'<button data-atx="seg" aria-label="Obra seguinte"'+(pos>=n-1?' disabled':'')+'>›</button>':'')+
+    '</div><div class="atBarra2"><button data-atx="fit" aria-pressed="'+AT.fit+'" aria-label="Encher o ancho">↔</button><button data-atx="men" aria-label="Letra máis pequena">A−</button><button data-atx="mais" aria-label="Letra máis grande">A+</button>'+
+    '<button data-atx="tr" aria-pressed="'+AT.tr+'">Trad.</button>'+(o.pronuncia?'<button data-atx="afi" aria-pressed="'+AT.afi+'">AFI</button>':'')+'<button data-atx="rs" aria-pressed="'+AT.rs+'">V</button><button data-atx="esc" aria-pressed="'+AT.esc+'" aria-label="Fondo escuro">Noite</button></div>';
+  h+='<div class="atTexto" style="--at:'+AT.tam+'">';
   for(var i=0;i<O.length;i++){
     var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),x=RS[i];
     if(!lo&&!lt){h+='<div class="atEst"></div>';continue;}
     var sp=x&&x.sp&&MM_SP.test(lo)?'<span class="atSp">'+esc(x.sp)+'</span>':'';
     var txt=x?(AT.rs&&x.mia?mmConResp(o,x):esc(x.o)):esc(lo.replace(/\([a-zà-ú][^)]{0,90}\)\s*/g,""));
-    if(!txt.trim()){continue;}
+    if(!txt.trim())continue;
     h+='<div class="atV'+(x&&!x.mia?' pe':'')+'">'+sp+'<div class="atO">'+txt+'</div>'+(AT.afi&&lp?'<div class="atP">'+esc(lp.replace(/^[A-ZÁÉÍÓÚ ]{3,}\.\s*/,""))+'</div>':'')+(AT.tr&&lt?'<div class="atT">'+esc(lt.replace(MM_SP,"").replace(/\([a-zà-ú][^)]{0,90}\)\s*/g,""))+'</div>':'')+'</div>';
   }
+  if(n>1&&pos<n-1){var sg=obraPorId(AT.lista[pos+1]);h+='<button class="atSeg" data-atx="seg">Seguinte: '+esc(sg?sg.titulo:"")+' ›</button>';}
   el.innerHTML=h+'</div>';
+  if(AT.fit)atAxusta();
 }
-function atAbre(id){AT.id=id;atPinta();var el=document.getElementById("atril");if(el)el.scrollTop=0;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){AT.lock=l;}).catch(function(){});}catch(e){}}
-function atPecha(){AT.id=null;var el=document.getElementById("atril");if(el)el.remove();document.documentElement.classList.remove("atrilOn");try{if(AT.lock){AT.lock.release();AT.lock=null;}}catch(e){}}
+/* tamaño para que o verso máis longo ocupe todo o ancho */
+function atAxusta(){
+  var tx=document.querySelector("#atril .atTexto");if(!tx)return;
+  var ls=tx.querySelectorAll(".atV:not(.pe) .atO");if(!ls.length)ls=tx.querySelectorAll(".atO");if(!ls.length)return;
+  var cs=getComputedStyle(ls[0]),cv=atAxusta.c||(atAxusta.c=document.createElement("canvas")),cx=cv.getContext("2d");
+  cx.font=cs.fontWeight+" 100px "+cs.fontFamily;
+  var mx=0;Array.prototype.forEach.call(ls,function(l){var w=cx.measureText((l.textContent||"").trim()).width;if(w>mx)mx=w;});
+  var av=tx.clientWidth-parseFloat(getComputedStyle(tx).paddingLeft)-parseFloat(getComputedStyle(tx).paddingRight)-4;
+  if(!mx||av<=0)return;
+  var px=Math.max(18,Math.min(72,100*av/mx*0.97));
+  tx.style.setProperty("--at",(px/16).toFixed(3));
+}
+function atAbre(id,lista){
+  AT.lista=(lista&&lista.length?lista:[id]).filter(function(z){return atTemTexto(obraPorId(z));});if(AT.lista.indexOf(id)<0)AT.lista.unshift(id);
+  AT.id=id;AT.barra=true;atPinta();var el=document.getElementById("atril");if(el)el.scrollTop=0;atAgocha();
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){AT.lock=l;}).catch(function(){});}catch(e){}
+}
+function atAgocha(){clearTimeout(AT.t);AT.t=setTimeout(function(){if(!AT.id)return;AT.barra=false;var el=document.getElementById("atril");if(el)el.classList.add("semBarra");},3500);}
+function atPecha(){AT.id=null;clearTimeout(AT.t);var el=document.getElementById("atril");if(el)el.remove();document.documentElement.classList.remove("atrilOn");try{if(AT.lock){AT.lock.release();AT.lock=null;}}catch(e){}}
+function atMove(d){var p=AT.lista.indexOf(AT.id)+d;if(p<0||p>=AT.lista.length)return;AT.id=AT.lista[p];atPinta();var el=document.getElementById("atril");if(el)el.scrollTop=0;}
 document.addEventListener("click",function(e){
-  var b=e.target.closest("[data-atril]");if(b){atAbre(b.dataset.atril);return;}
-  b=e.target.closest("[data-atx]");if(!b)return;var a=b.dataset.atx,el=document.getElementById("atril"),y=el?el.scrollTop:0;
+  var b=e.target.closest("[data-atril]");if(b){var ls=b.dataset.lista?b.dataset.lista.split(","):null;atAbre(b.dataset.atril,ls);return;}
+  var el=document.getElementById("atril");if(!el||!el.contains(e.target))return;
+  b=e.target.closest("[data-atx]");
+  if(!b){AT.barra=!AT.barra;el.classList.toggle("semBarra",!AT.barra);if(AT.barra)atAgocha();return;}
+  var a=b.dataset.atx,y=el.scrollTop;
   if(a==="pecha"){atPecha();return;}
-  if(a==="mais")AT.tam=Math.min(4,Math.round((AT.tam+.25)*100)/100);
-  if(a==="men")AT.tam=Math.max(1.1,Math.round((AT.tam-.25)*100)/100);
-  if(a==="tr")AT.tr=!AT.tr;if(a==="afi")AT.afi=!AT.afi;if(a==="rs")AT.rs=!AT.rs;
-  atGarda();atPinta();el=document.getElementById("atril");if(el)el.scrollTop=y;
+  if(a==="ant"){atMove(-1);return;}if(a==="seg"){atMove(1);return;}
+  if(a==="mais"){AT.fit=false;AT.tam=Math.min(5,Math.round((parseFloat(getComputedStyle(el.querySelector(".atTexto")).getPropertyValue("--at"))||AT.tam)*100+25)/100);}
+  if(a==="men"){AT.fit=false;AT.tam=Math.max(1,Math.round((parseFloat(getComputedStyle(el.querySelector(".atTexto")).getPropertyValue("--at"))||AT.tam)*100-25)/100);}
+  if(a==="fit")AT.fit=!AT.fit;
+  if(a==="tr")AT.tr=!AT.tr;if(a==="afi")AT.afi=!AT.afi;if(a==="rs")AT.rs=!AT.rs;if(a==="esc")AT.esc=!AT.esc;
+  atGarda();atPinta();el=document.getElementById("atril");if(el)el.scrollTop=y;atAgocha();
 });
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&AT.id)atPecha();});
+window.addEventListener("resize",function(){if(AT.id&&AT.fit)atAxusta();});
+document.addEventListener("keydown",function(e){if(!AT.id)return;if(e.key==="Escape")atPecha();else if(e.key==="ArrowRight")atMove(1);else if(e.key==="ArrowLeft")atMove(-1);});
 /* ===== Respiracións e frases ===== */
 /* marcas: d.resp[obraId]["chave|palabra"] = "r" (respiración) ou "c" (respiro rápido) */
 function rsM(o){var d=mmD();if(!d.resp)d.resp={};return d.resp[o.id]||{};}
@@ -5576,6 +5625,10 @@ function pintaHoxe(){
     h+='</div>';
   }
   h+='</div>';
+  /* chuletas das clases de hoxe */
+  try{var chs=semClases().filter(function(z){return z.c.dia===g;}).sort(function(a,b){return mins(a.c.hora)-mins(b.c.hora);}).map(function(z){
+      var ids=semObras(z.c).filter(function(o){return String(o.orixinal||"").trim()&&mmLinhas(o).some(function(x){return x.mia;});}).map(function(o){return o.id;});return {c:z.c,ids:ids};}).filter(function(z){return z.ids.length;});
+    if(chs.length)h+='<div class="semChu">'+chs.map(function(z){return '<button data-atril="'+z.ids[0]+'" data-lista="'+z.ids.join(",")+'">📜 '+esc(z.c.nome)+'<small>'+z.ids.length+' textos · chuleta</small></button>';}).join("")+'</div>';}catch(e){}
   /* que estudo */
   try{var mp=mmXeraSes(null);
     h+='<button class="mmHoxe semMem" data-mm="ses"'+(mp.q.length?'':' disabled')+'><div><b>🧠 Memoria de hoxe</b><span>'+(mp.q.length?(mp.r+' repasos · '+mp.n+' versos novos · uns '+Math.max(5,Math.round((mp.r*25+mp.n*70)/60))+' min'):'Todo feito por hoxe')+'</span></div><span class="btn">'+(mp.q.length?'Comezar':'✓')+'</span></button>';}catch(e){}
@@ -5587,7 +5640,7 @@ function pintaHoxe(){
       var tl=mmLinhas(o).some(function(x){return x.mia;}),tot=tl?mmTotal(o):null,me=matEst(o.materia),p=(mmD().plan[o.id]||{});
       return '<li><div class="semOt"><button class="lig" data-act="abrir" data-id="'+o.id+'"><b>'+esc(o.titulo)+'</b></button><small>'+esc(o.obra||"")+(p.data&&diasA(p.data)>=0?' · 🎤 '+(diasA(p.data)===0?'hoxe':diasA(p.data)+' días'):'')+'</small>'+
         (tl?mmMiniTira(o):'<small class="falta">'+(o.orixinal?'Non cantas aquí':'Falta o texto')+'</small>')+'</div>'+
-        (tl?'<span class="mmPc">'+tot+'%</span><span class="semBot"><button class="btn" data-mm="ses" data-id="'+o.id+'">Memorizar</button><button class="btn sec" data-mm="obra" data-id="'+o.id+'">Mapa</button></span>':'<span class="semBot"><button class="btn sec" data-act="abrir" data-id="'+o.id+'">Abrir</button></span>')+'</li>';
+        (tl?'<span class="mmPc">'+tot+'%</span><span class="semBot"><button class="btn sec" data-atril="'+o.id+'" data-lista="'+ob.filter(function(z){return String(z.orixinal||"").trim();}).map(function(z){return z.id;}).join(",")+'" aria-label="Chuleta">📜</button><button class="btn" data-mm="ses" data-id="'+o.id+'">Memorizar</button><button class="btn sec" data-mm="obra" data-id="'+o.id+'">Mapa</button></span>':'<span class="semBot"><button class="btn sec" data-act="abrir" data-id="'+o.id+'">Abrir</button></span>')+'</li>';
     }).join("")+'</ul>';
   }
   h+='<div class="fila" style="margin:1.2rem 0 1rem"><button class="btn sec" data-act="ses-nova">Planificar unha sesión de estudo</button></div>';

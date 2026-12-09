@@ -4437,7 +4437,16 @@ function v17(d){
   d.obras.forEach(function(o){if(E[o.titulo]&&!o.emocion)o.emocion=E[o.titulo];});
   d.v=17;return d;
 }
-function migra(d){return v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d))))))))))))))));}
+function v18(d){
+  if((d.v||1)>=18)return d;
+  var ORD=["El sampedrino","Abismo de sed","Los desencuentros","El forastero","Vidala del secadal","La siempre viva"];
+  var ids=ORD.map(function(t){var o=d.obras.filter(function(x){return x.titulo===t;})[0];return o&&o.id;}).filter(Boolean);
+  d.audicions=d.audicions||[];
+  if(ids.length&&!d.audicions.some(function(a){return a.data==="2026-12-21";}))d.audicions.push({id:"a"+Date.now().toString(36),nome:"Concerto Guastavino",data:"2026-12-21",obras:ids,durs:{},check:{},pasadas:[],notas:"",pasando:null});
+  if(d.memo&&d.memo.plan)ids.forEach(function(id,k){var p=d.memo.plan[id];if(p)p.ord=10+k;});
+  d.v=18;return d;
+}
+function migra(d){return v18(v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d)))))))))))))))));}
 function cargar(){
   try{var r=localStorage.getItem(CLAVE);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.obras)){d=migra(d);try{localStorage.setItem(CLAVE,JSON.stringify(d));}catch(e2){}return d;}}}catch(e){}
   return migra({curso:"2026–27",obras:semente()});
@@ -4654,7 +4663,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="29 · 09/12/2026";
+var VERSION="30 · 09/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4938,7 +4947,7 @@ function mmD(){
     datos.memo=m;
   }
   var d=datos.memo;["plan","l","ens","esc","dias","rol","cap","hist"].forEach(function(k){if(!d[k])d[k]={};});
-  if(!d.g21){var G21=["El sampedrino","Los desencuentros","Vidala del secadal","Abismo de sed","El forastero","La siempre viva"];
+  if(!d.g21){var G21=["El sampedrino","Abismo de sed","Los desencuentros","El forastero","Vidala del secadal","La siempre viva"];
     datos.obras.forEach(function(o){var k=G21.indexOf(o.titulo);if(k<0)return;if(!d.plan[o.id]||d.plan[o.id].p!==1)d.plan[o.id]={p:1,ord:10+k,data:"2026-12-21"};else if(!d.plan[o.id].data||d.plan[o.id].data<"2026-12-09")d.plan[o.id].data="2026-12-21";});d.g21=1;}
   try{var au=audActual();if(au&&au.data>=hoxe())au.obras.forEach(function(id){if(!d.plan[id])d.plan[id]={p:1,ord:50,data:au.data};else if(!d.plan[id].data)d.plan[id].data=au.data;});}catch(e){}if(!d.cfg)d.cfg={nov:8,max:60,ritmo:1};
   return d;
@@ -5601,7 +5610,7 @@ function semAgora(){
 function semObras(c){
   var d=mmD();
   return datos.obras.filter(function(o){return c.materias.indexOf(o.materia)>=0&&(o.activa!==false||d.plan[o.id]);}).sort(function(a,b){
-    var pa=d.plan[a.id]||{p:9},pb=d.plan[b.id]||{p:9};return pa.p-pb.p||((pa.data||"9")<(pb.data||"9")?-1:(pa.data||"9")>(pb.data||"9")?1:0)||(a.orde||99)-(b.orde||99);});
+    var pa=d.plan[a.id]||{p:9},pb=d.plan[b.id]||{p:9};return pa.p-pb.p||((pa.data||"9")<(pb.data||"9")?-1:(pa.data||"9")>(pb.data||"9")?1:0)||((pa.ord==null?99:pa.ord)-(pb.ord==null?99:pb.ord))||(a.orde||99)-(b.orde||99);});
 }
 function pintaHoxe(){
   try{mmHist();}catch(e){}

@@ -4457,7 +4457,11 @@ function gardar(){datos._ts=Date.now();try{localStorage.setItem(CLAVE,JSON.strin
 /* ===== Sincronización con Supabase (opcional) ===== */
 var SB={cfg:null,cli:null,ses:null,estado:"",temp:null,ult:null};
 function sbCfg(){if(SB.cfg)return SB.cfg;try{SB.cfg=JSON.parse(localStorage.getItem("caderno-canto-sb"))||{};}catch(e){SB.cfg={};}
-  if(!SB.cfg.url)SB.cfg.url="https://ofupwqrzbtzykvnyocue.supabase.co";return SB.cfg;}
+  if(!SB.cfg.url)SB.cfg.url="https://ofupwqrzbtzykvnyocue.supabase.co";
+  if(!SB.cfg.key&&SB.cfg.url.indexOf("ofupwqrzbtzykvnyocue")>=0)SB.cfg.key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9mdXB3cXJ6YnR6eWt2bnlvY3VlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYwNzIxNjUsImV4cCI6MjEwMTY0ODE2NX0.6xoNzNE1THIBMeEempQGKIyuqaU6zsDa7F_a4glb_bg";
+  return SB.cfg;}
+function sbVinc(){try{return !!localStorage.getItem("caderno-canto-sb-vinc");}catch(e){return true;}}
+function sbMarcaVinc(){try{localStorage.setItem("caderno-canto-sb-vinc","1");}catch(e){}}
 function sbGardaCfg(){try{localStorage.setItem("caderno-canto-sb",JSON.stringify(SB.cfg));}catch(e){}}
 function sbEstado(t){SB.estado=t;var el=document.getElementById("sbEstado");if(el)el.textContent=t;}
 function sbCarga(){
@@ -4484,8 +4488,9 @@ function sbBaixa(forzar){
   if(!SB.cli||!SB.ses)return Promise.resolve();
   return SB.cli.from("cc_caderno").select("datos,actualizado").eq("user_id",SB.ses.user.id).maybeSingle().then(function(r){
     if(r.error){sbEstado("Erro ao ler: "+r.error.message);return;}
-    if(!r.data){sbEstado("Conectado. Aínda non hai copia na nube: subo a deste dispositivo.");return sbSube();}
+    if(!r.data){sbEstado("Conectado. Aínda non hai copia na nube: subo a deste dispositivo.");sbMarcaVinc();return sbSube();}
     var rem=r.data.datos||{};
+    if(!sbVinc()){forzar=true;sbMarcaVinc();}
     if(forzar||(+rem._ts||0)>(+datos._ts||0)){
       sbAnotRestaura(rem._anot);delete rem._anot;datos=migra(rem);try{localStorage.setItem(CLAVE,JSON.stringify(datos));}catch(e){}
       sbEstado("Descargada a versión da nube.");pinta();
@@ -4649,7 +4654,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="28 · 09/12/2026";
+var VERSION="29 · 09/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4659,8 +4664,9 @@ function pintaAxustes(){
   h+='<div class="card"><h3>Partituras en liña</h3><label class="campo">Carpeta ou enderezo<input type="text" id="pdfBase" value="'+esc(datos.pdfBase)+'" placeholder="partituras/"></label></div>';
   var sc=sbCfg();
   h+='<div class="card"><h3>☁️ Sincronizar entre dispositivos</h3><p class="axuda">Opcional. Garda os teus datos e anotacións en Supabase para ter o mesmo no iPad e no móbil. Só funciona na versión publicada en Vercel.</p>'+
-    '<label class="campo">Project URL<input type="text" id="sbUrl" value="'+esc(sc.url||"")+'"></label>'+
-    '<label class="campo">Clave anon (public)<input type="text" id="sbKey" value="'+esc(sc.key||"")+'" placeholder="eyJhbGci…"></label>'+
+    '<details><summary class="axuda">Avanzado: proxecto de Supabase</summary><label class="campo">Project URL<input type="text" id="sbUrl" value="'+esc(sc.url||"")+'"></label>'+
+    '<label class="campo">Clave anon (public)<input type="text" id="sbKey" value="'+esc(sc.key||"")+'" placeholder="eyJhbGci…"></label></details>'+
+    (SB.ses?'':'<p class="axuda">Conecta primeiro o dispositivo que ten os datos bos (o móbil) e despois o iPad: a primeira vez que se conecta un dispositivo novo, trae o que hai na nube.</p>')+
     (SB.ses?'<p style="margin:.2rem 0 .6rem"><b>'+esc(SB.ses.user.email)+'</b></p><div class="fila"><button class="btn" data-act="sb-sube">Subir agora</button><button class="btn sec" data-act="sb-baixa">Traer da nube</button><button class="x" data-act="sb-sae">Pechar sesión</button></div>'
       :'<label class="campo">O teu correo<input type="email" id="sbEmail" value="'+esc(sc.email||"")+'" placeholder="nome@exemplo.com"></label><div class="fila"><button class="btn" data-act="sb-entra">Enviar ligazón de acceso</button></div>')+
     '<p class="axuda" id="sbEstado" style="margin:.6rem 0 0">'+esc(SB.estado||"")+'</p></div>';

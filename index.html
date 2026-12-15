@@ -4448,7 +4448,12 @@ function v18(d){
   if(d.memo&&d.memo.plan)ids.forEach(function(id,k){var p=d.memo.plan[id];if(p)p.ord=10+k;});
   d.v=18;return d;
 }
-function migra(d){return v18(v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d)))))))))))))))));}
+function v19(d){
+  if((d.v||1)>=19)return d;
+  d.obras.forEach(function(o){if(o.titulo==="For ev'ry love there is a last farewell"||o.titulo==="Thousands of Miles")o.activa=true;});
+  d.v=19;return d;
+}
+function migra(d){return v19(v18(v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d))))))))))))))))));}
 function cargar(){
   try{var r=localStorage.getItem(CLAVE);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.obras)){d=migra(d);try{localStorage.setItem(CLAVE,JSON.stringify(d));}catch(e2){}return d;}}}catch(e){}
   return migra({curso:"2026–27",obras:semente()});
@@ -4667,7 +4672,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="32 · 10/12/2026";
+var VERSION="33 · 15/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';

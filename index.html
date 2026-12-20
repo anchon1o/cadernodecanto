@@ -309,7 +309,7 @@ table.rev{border-collapse:collapse;min-width:100%;font-size:.9rem}
 #paxinas.pxm .pax canvas:not(.an){height:100%!important;width:auto!important;max-width:none}
 #paxinas.pxm .pax{max-width:100%}
 #pxInfo{font-size:.85rem;color:var(--tinta2);min-width:3.5rem;text-align:center}
-.pax canvas.an{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y}
+.pax canvas.an{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-x pan-y;background:transparent!important;margin:0!important}
 #visor.anot .pax canvas.an{touch-action:none;cursor:crosshair}
 #visorBarra button.on{background:var(--veludo);color:var(--papel);border-color:var(--veludo)}
 #visorBarra .sw{width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--tinta);padding:0;min-width:0}
@@ -1760,28 +1760,38 @@ function actualizaPx(){var i=document.getElementById("pxInfo");if(i&&visorTotal)
 })();
 var PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/",visorQuenda=0,visorZoom=1;
 function cargaScript(src){return new Promise(function(res,rej){var e=document.createElement("script");e.src=src;e.onload=res;e.onerror=function(){rej(new Error("script"));};document.head.appendChild(e);});}
+function esPdf(b){try{var u=new Uint8Array(b.slice(0,1024));for(var i=0;i<u.length-4;i++)if(u[i]===37&&u[i+1]===80&&u[i+2]===68&&u[i+3]===70)return true;}catch(e){}return false;}
 function preparaPdfjs(){
   if(window.pdfjsLib)return Promise.resolve();
-  return cargaScript(PDFJS+"pdf.min.js").then(function(){return cargaScript(PDFJS+"pdf.worker.min.js");})
-    .then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";});
+  var local=new URL("pdfjs/",location.href).href;
+  return import(local+"pdf.min.mjs").then(function(m){window.pdfjsLib=m;m.GlobalWorkerOptions.workerSrc=local+"pdf.worker.min.mjs";})
+    .catch(function(){return cargaScript(PDFJS+"pdf.min.js").then(function(){return cargaScript(PDFJS+"pdf.worker.min.js");})
+      .then(function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";});});
 }
 function aplicaZoom(){var cs=document.querySelectorAll("#paxinas canvas:not(.an)");for(var i=0;i<cs.length;i++)cs[i].style.width=(visorZoom*100)+"%";}
 function abreVisor(f){
+  if(f.url&&!/^(https?:|blob:|data:)/.test(f.url)&&f.url.indexOf("?")<0)f.url+="?v=2";
   if(f.url&&!f.id)f.id="u:"+f.url;
   var v=document.getElementById("visor"),px=document.getElementById("paxinas"),quenda=++visorQuenda;
   visorZoom=1;visorTotal=0;modoPx();anot.pdf=f.id;anot.on=false;anot.ult=null;document.getElementById("btnAnot").classList.remove("on");v.classList.remove("anot");pintaCapas();
   document.getElementById("visorTit").textContent=f.nome;px.innerHTML='<p>A abrir a partitura…</p>';
   v.classList.add("on");document.body.style.overflow="hidden";
   var datosPdf=null;
+  var fase="ler";
   bdOp("readonly",function(st){return st.get(f.id);}).then(function(buf){
-    if(buf)return buf;
+    if(buf&&esPdf(buf))return buf;
+    if(buf)bdOp("readwrite",function(st){return st.delete(f.id);}).catch(function(){});
     if(!f.url)throw new Error("falta");
-    px.innerHTML='<p>A descargar a partitura…</p>';
-    return fetch(f.url).then(function(r){if(!r.ok)throw new Error("rede");return r.arrayBuffer();}).then(function(ab){
-      bdOp("readwrite",function(st){return st.put(ab,f.id);}).catch(function(){});return ab;});
+    px.innerHTML='<p>A descargar a partitura…</p>';fase="descargar";
+    var nome=f.url.split("/").pop().split("?")[0],fontes=[f.url];
+    if(!/^https?:/.test(f.url))fontes.push("https://raw.githubusercontent.com/anchon1o/cadernodecanto/main/partituras/"+nome);
+    function proba(i){if(i>=fontes.length)throw new Error("rede");
+      return fetch(fontes[i]).then(function(r){if(!r.ok)throw new Error("x");return r.arrayBuffer();}).then(function(ab){if(!esPdf(ab))throw new Error("x");return ab;})
+        .catch(function(){return proba(i+1);});}
+    return proba(0).then(function(ab){bdOp("readwrite",function(st){return st.put(ab,f.id);}).catch(function(){});return ab;});
   }).then(function(buf){
-    datosPdf=buf;return preparaPdfjs();
-  }).then(function(){return window.pdfjsLib.getDocument({data:new Uint8Array(datosPdf.slice(0))}).promise;
+    datosPdf=buf;fase="lector";return preparaPdfjs();
+  }).then(function(){fase="debuxar";return window.pdfjsLib.getDocument({data:new Uint8Array(datosPdf.slice(0)),wasmUrl:new URL("pdfjs/wasm/",location.href).href}).promise;
   }).then(function(doc){
     if(quenda!==visorQuenda)return;
     px.innerHTML="";
@@ -1791,7 +1801,7 @@ function abreVisor(f){
       return doc.getPage(n).then(function(pg){
         var v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:ancho/v1.width}),c=document.createElement("canvas"),wrap=document.createElement("div");
         c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=(visorZoom*100)+"%";c.setAttribute("aria-label","Páxina "+n+" de "+doc.numPages);
-        wrap.className="pax";wrap.appendChild(c);var pg=document.createElement("div");pg.className="pg";pg.appendChild(wrap);px.appendChild(pg);
+        wrap.className="pax";wrap.appendChild(c);var pgd=document.createElement("div");pgd.className="pg";pgd.appendChild(wrap);px.appendChild(pgd);
         if(n===1)visorTotal=doc.numPages;actualizaPx();
         return pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise.then(function(){anotPrepara(wrap,n);});
       }).then(function(){return pax(n+1);});
@@ -1801,7 +1811,7 @@ function abreVisor(f){
     if(quenda!==visorQuenda)return;
     if(e&&e.message==="falta"){px.innerHTML='<p>Este PDF non está neste dispositivo. Adxúntao de novo aquí.</p>';return;}
     if(e&&e.message==="rede"){px.innerHTML='<p>Non se puido descargar «'+esc(f.url)+'». Funciona cando a app e a carpeta «'+esc(datos.pdfBase)+'» están no mesmo sitio (por exemplo, en Vercel). Aquí, en Claude, adxunta o PDF a man.</p>';return;}
-    var h='<p>Non se puido debuxar a partitura dentro da app.';
+    var h='<p>'+(fase==="lector"?'Non se puido cargar o lector de PDF (precisa internet a primeira vez).':'Non se puido debuxar a partitura dentro da app.')+' <small class="axuda">('+esc(String(e&&e.message||e)).slice(0,120)+')</small>';
     try{if(datosPdf){h+=' <a target="_blank" rel="noopener" href="'+URL.createObjectURL(new Blob([datosPdf],{type:"application/pdf"}))+'">Abrila noutra lapela</a>.';}}catch(e2){}
     px.innerHTML=h+'</p>';
   });
@@ -4679,7 +4689,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="34 · 20/12/2026";
+var VERSION="35 · 20/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';

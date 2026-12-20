@@ -216,6 +216,10 @@ h3{font-size:1.15rem;margin:1.5rem 0 .6rem}
 .controis label{font-size:.9rem;color:var(--tinta2);display:flex;gap:.4rem;align-items:center}
 .texto{background:var(--folla);border-left:3px solid var(--latón);padding:1rem 1rem 1rem 1.2rem}
 .verso{padding:.4rem 0;cursor:default}
+.emL{display:inline-block;min-width:2.6em;margin-right:.35em;font-size:1.05em;letter-spacing:.05em;font-style:normal}
+.atE{display:inline-block;min-width:2.35em;margin-right:.25em;font-size:.9em;font-weight:400;letter-spacing:0}
+.emxEd{display:grid;gap:.3rem}.emxSep{height:.5rem}
+.emxF{display:flex;align-items:center;gap:.6rem;margin:0}.emxF input{background:var(--folla);border:1px solid var(--liña);border-radius:3px;color:var(--tinta);width:5.5rem!important;flex:none;font-size:1.3rem!important;padding:.3rem .4rem!important;text-align:center;margin:0!important}.emxF span{font-size:.95rem;line-height:1.25;color:var(--t2)}
 .verso.toc{cursor:pointer}
 .verso .o{font-size:1.2rem;line-height:1.45}
 .verso .p{font-family:var(--ipa);font-size:1rem;color:var(--veludo);line-height:1.5}
@@ -4470,7 +4474,14 @@ function v20(d){
   (d.audicions||[]).forEach(function(a){if(a.data==="2026-12-21"){if(!a.hora)a.hora="19:00";if(a.nome==="Concerto Guastavino")a.nome="Audición de música de cámara · Guastavino";var extra=(a.obras||[]).filter(function(id){return ids.indexOf(id)<0;});a.obras=ids.concat(extra);}});
   d.v=20;return d;
 }
-function migra(d){return v20(v19(v18(v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d)))))))))))))))))));}
+function v21(d){
+  if((d.v||1)>=21)return d;
+  var E={"El sampedrino": "🤠\n\n👶🗝️\n☝️\n🌬️➡️\n⬅️🌬️\n😔🤝\n🐎👣\n💔\n🤔💗\n💭\n🌾🚶\n🐄🐄\n\n☘️💧\n🌱\n🌼\n👩\n🤫🌸\n🤠🐄\n😢❤️\n\n🗝️🏡\n👀\n🪢\n💀\n✋🤝\n👩❌🏡\n🙅\n🙅🤝\n🗣️\n💍⏳\n💔", "Los desencuentros": "🌊💔\n\n🚶🌾\n🌸\n🧍‍♀️⏳\n↔️🌊\n\n🚫🏊\n🌊✂️\n😤🌀\n✋🚶\n\n🔄❌\n💧😖\n🔍❤️\n👉🔍\n\n🏞️\n➡️➡️\n🚶\n❓🛑\n\n🌬️🧠\n👃🌺\n😢\n🏜️🔭", "Vidala del secadal": "🏜️👋\n\n🤐\n😍\n🏜️🚶\n💔\n\n⛲🗣️\n🤍\n🌸🔁\n🌬️🗣️\n\n🚶\n👣\n🕊️\n🫂\n\n🕶️❓\n🏷️\n🏚️\n🌑\n\n💡❤️\n👋✨\n🏜️👀\n🌙", "Abismo de sed": "🍷🕳️\n\n🥁📢\n✉️🫥\n😢🍷\n🎤\n\n🌑\n🐄🌆\n💭🤕\n🕳️💧\n\n🙋\n🎶\n🔍🍷\n👀🥰\n🎸\n🍇🌱\n\n🌺\n💋🔥\n🍷💃\n🩹\n\n🍇😊\n☀️🎶\n🌙💃\n✨🍷", "El forastero": "🧳\n\n🗣️🧳\n🙅\n🛖\n❄️\n\n✔️🛖\n🛖…\n🪙💸\n🧳🧳\n\n🍞🤝\n🍷\n🚶\n🛤️\n\n🪙\n🥺\n🤲💰\n🟤\n\n🎶📅\n🧑‍🌾\n🚜\n🌾☁️\n\n🍞🤝\n🍷\n🚶\n🛤️\n\n🌎\n🧳🧳🧳\n🧑‍🌾🚫\n⛰️🚫\n\n🛖\n🛖…\n🪙💸\n🧳🧳\n\n🍞🤝\n🍷\n🚶\n🛤️", "La siempre viva": "🌼♾️\n\n🌬️🤝\n🎶👥\n🌙🐎\n🌾〰️\n\n🏞️🚶\n🎸\n🎵🪨\n😴\n\n💔📜\n🌬️🔗\n🏞️😢🌼\n🕰️\n\n🌬️🤝\n🛤️🚫\n🐎🪽\n😩\n\n🏞️👉\n🧶🎶\n✋💧❤️‍🔥\n🫧\n\n💔📜\n🌬️🔗\n🏞️😢🌼\n🕰️"};
+  function bl(t){return t.split("\n").map(function(l){return l.trim()?1:0;}).join("");}
+  d.obras.forEach(function(o){var e=E[o.titulo];if(e&&!String(o.emoxis||"").trim()&&o.orixinal&&bl(o.orixinal)===bl(e))o.emoxis=e;});
+  d.v=21;return d;
+}
+function migra(d){return v21(v20(v19(v18(v17(v16(v15(v14(v13(v12(v11(v10(v9(v8(v7(v6(v5(v4(v3(porAoDia(d))))))))))))))))))));}
 function cargar(){
   try{var r=localStorage.getItem(CLAVE);if(r){var d=JSON.parse(r);if(d&&Array.isArray(d.obras)){d=migra(d);try{localStorage.setItem(CLAVE,JSON.stringify(d));}catch(e2){}return d;}}}catch(e){}
   return migra({curso:"2026–27",obras:semente()});
@@ -4689,7 +4700,7 @@ function pintaHoxeVello(){
   if(pas.length)h+='<details><summary>Sesións pasadas ('+pas.length+')</summary>'+pas.slice(0,10).map(pintaSes).join("")+'</details>';
   return h;
 }
-var VERSION="35 · 20/12/2026";
+var VERSION="36 · 20/12/2026";
 function pintaAxustes(){
   var h='<h1 class="pax-tit">Axustes</h1><p class="axuda" style="margin:-.6rem 0 1rem">Versión '+VERSION+'</p>';
   h+='<div class="card"><h3>Horario das clases</h3>';
@@ -4774,6 +4785,12 @@ function pintaObra(){
 }
 function seg(nome,val,ops){return '<span class="seg">'+ops.map(function(x){return '<button data-act="seg" data-n="'+nome+'" data-v="'+x[0]+'" aria-pressed="'+(val===x[0])+'">'+x[1]+'</button>';}).join("")+'</span>';}
 function iniciais(s){return s.replace(/(\p{L})(\p{L}+)/gu,function(_,a,b){return a+"·".repeat(b.length);});}
+function emxEditor(o){
+  var O=String(o.orixinal||"").split("\n"),E=String(o.emoxis||"").split("\n"),h='<div class="campo"><b>Emoxis para a memoria</b><p class="axuda" style="margin:.2rem 0 .5rem">Un ou dous por verso: o que che faga lembrar a liña. Podes deixar versos sen nada.</p><div class="emxEd">';
+  for(var i=0;i<O.length;i++){var l=O[i].trim();if(!l){h+='<div class="emxSep"></div>';continue;}
+    h+='<label class="emxF"><input type="text" data-emx="'+i+'" value="'+esc((E[i]||"").trim())+'" aria-label="Emoxi para: '+esc(l)+'"><span>'+esc(l)+'</span></label>';}
+  return h+'</div></div>';
+}
 function pintaTexto(o){
   if(vista.edit||(!o.orixinal&&!o.traducion)){
     var baleiro=!o.orixinal&&!o.traducion&&!vista.edit;
@@ -4782,14 +4799,14 @@ function pintaTexto(o){
       '<label class="campo">Texto orixinal<textarea data-campo="orixinal">'+esc(o.orixinal)+'</textarea></label>'+
       '<label class="campo">Tradución<textarea data-campo="traducion">'+esc(o.traducion)+'</textarea></label>'+
       '<label class="campo">Pronuncia (AFI)<textarea data-campo="pronuncia">'+esc(o.pronuncia)+'</textarea></label>'+
-      '<label class="campo">Emoxis ou palabras clave, un verso por liña (memoria visual: 🌊🔥👑…)<textarea data-campo="emoxis" style="min-height:6rem;font-size:1.3rem">'+esc(o.emoxis||"")+'</textarea></label>'+
+      emxEditor(o)+
       '<button class="btn" data-act="fin-edit">Gardar e ver o texto</button>';
   }
   var O=o.orixinal.split("\n"),T=o.traducion.split("\n"),P=o.pronuncia.split("\n"),E=(o.emoxis||"").split("\n"),n=Math.max(O.length,T.length);
   var h='<div class="controis"><span class="seg"><button data-act="modo" data-v="ler" aria-pressed="true">Ler</button><button data-act="modo" data-v="kara" aria-pressed="false">Karaoke</button></span></div>'+
     '<div class="controis">'+seg("ver",vista.ver,[["ambos","Ambos"],["orix","Orixinal"],["trad","Tradución"]])+
     seg("mem",vista.mem,[["completo","Completo"],["iniciais","Iniciais"]].concat(o.emoxis?[["emoxis","Emoxis"]]:[]).concat([["oculto","Oculto"]]))+
-    (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+'</div>'+
+    (o.pronuncia?'<label><input type="checkbox" data-act="pron" '+(vista.pron?"checked":"")+'> Pronuncia (AFI)</label>':'')+(String(o.emoxis||"").trim()?'<label><input type="checkbox" data-act="emxv" '+(vista.emxv!==false?"checked":"")+'> Emoxis</label>':'')+'</div>'+
     '<div class="controis"><button class="btn atrilBtn" data-atril="'+o.id+'">📜 Chuleta</button></div>';
   
   if(o.emocion)h+='<div class="emoBox"><b>🎭</b> '+esc(o.emocion).replace(/\n/g,"<br>")+'</div>';
@@ -4800,7 +4817,7 @@ function pintaTexto(o){
     var mem=vista.mem!=="completo"&&vista.ver!=="trad";
     h+='<div class="verso'+(mem?" toc":"")+(mem&&vista.mem==="oculto"?" oculto":"")+'"'+(mem?' data-act="descubrir" data-o="'+esc(lo)+'" tabindex="0"':'')+'>';
     if(vista.mem==="emoxis"&&vista.ver!=="trad")h+='<div class="em">'+esc(le||"·")+'</div><div class="o" style="display:none">'+esc(lo)+'</div>';
-    else if(vista.ver!=="trad")h+='<div class="o">'+(RS[i]&&vista.mem!=="iniciais"?(RS[i].sp&&MM_SP.test(lo)?'<small class="axuda">'+esc(RS[i].sp)+'</small> ':'')+mmConResp(o,RS[i]):esc(mem&&vista.mem==="iniciais"?iniciais(lo):lo||" "))+'</div>';
+    else if(vista.ver!=="trad")h+='<div class="o">'+(le&&vista.emxv!==false?'<span class="emL">'+esc(le)+'</span>':'')+(RS[i]&&vista.mem!=="iniciais"?(RS[i].sp&&MM_SP.test(lo)?'<small class="axuda">'+esc(RS[i].sp)+'</small> ':'')+mmConResp(o,RS[i]):esc(mem&&vista.mem==="iniciais"?iniciais(lo):lo||" "))+'</div>';
     if(vista.pron&&lp&&vista.ver!=="trad")h+='<div class="p">'+esc(lp)+'</div>';
     if(vista.ver!=="orix"&&lt)h+='<div class="tr">'+esc(lt)+'</div>';
     h+='</div>';
@@ -5363,15 +5380,15 @@ document.addEventListener("change",function(e){
 
 
 /* ===== Chuleta (teleprompter): o texto enche a pantalla ===== */
-var AT={id:null,lista:[],tam:2,fit:true,tr:false,afi:false,rs:true,esc:false,lock:null,barra:true,t:null};
-try{var _a=JSON.parse(localStorage.getItem("cc_chuleta")||"null");if(_a){AT.tam=_a.tam||2;AT.fit=_a.fit!==false;AT.tr=!!_a.tr;AT.afi=!!_a.afi;AT.rs=_a.rs!==false;AT.esc=!!_a.esc;}}catch(e){}
-function atGarda(){try{localStorage.setItem("cc_chuleta",JSON.stringify({tam:AT.tam,fit:AT.fit,tr:AT.tr,afi:AT.afi,rs:AT.rs,esc:AT.esc}));}catch(e){}}
+var AT={id:null,lista:[],tam:2,fit:true,tr:false,afi:false,rs:true,esc:false,em:1,lock:null,barra:true,t:null};
+try{var _a=JSON.parse(localStorage.getItem("cc_chuleta")||"null");if(_a){AT.tam=_a.tam||2;AT.fit=_a.fit!==false;AT.tr=!!_a.tr;AT.afi=!!_a.afi;AT.rs=_a.rs!==false;AT.esc=!!_a.esc;AT.em=_a.em==null?1:+_a.em;}}catch(e){}
+function atGarda(){try{localStorage.setItem("cc_chuleta",JSON.stringify({tam:AT.tam,fit:AT.fit,tr:AT.tr,afi:AT.afi,rs:AT.rs,esc:AT.esc,em:AT.em}));}catch(e){}}
 function atTemTexto(o){return o&&String(o.orixinal||"").trim();}
 function atPinta(){
   var o=obraPorId(AT.id),el=document.getElementById("atril");if(!o){if(el)el.remove();return;}
   if(!el){el=document.createElement("div");el.id="atril";el.setAttribute("role","dialog");el.setAttribute("aria-label","Chuleta");document.body.appendChild(el);document.documentElement.classList.add("atrilOn");}
   el.className=(AT.esc?"escuro ":"")+(AT.barra?"":"semBarra");
-  var O=String(o.orixinal||"").split("\n"),T=String(o.traducion||"").split("\n"),P=String(o.pronuncia||"").split("\n"),RS={};
+  var O=String(o.orixinal||"").split("\n"),T=String(o.traducion||"").split("\n"),P=String(o.pronuncia||"").split("\n"),EM=String(o.emoxis||"").split("\n"),temEm=!!String(o.emoxis||"").trim(),RS={};
   try{mmLinhas(o).forEach(function(x){RS[x.i]=x;});}catch(e){}
   var pos=AT.lista.indexOf(o.id),n=AT.lista.length;
   var h='<div class="atBarra"><button data-atx="pecha" aria-label="Pechar">✕</button>'+
@@ -5379,7 +5396,7 @@ function atPinta(){
     '<b>'+esc(o.titulo)+(n>1?' <small>'+(pos+1)+'/'+n+'</small>':'')+'</b>'+
     (n>1?'<button data-atx="seg" aria-label="Obra seguinte"'+(pos>=n-1?' disabled':'')+'>›</button>':'')+
     '</div><div class="atBarra2"><button data-atx="fit" aria-pressed="'+AT.fit+'" aria-label="Encher o ancho">↔</button><button data-atx="men" aria-label="Letra máis pequena">A−</button><button data-atx="mais" aria-label="Letra máis grande">A+</button>'+
-    '<button data-atx="tr" aria-pressed="'+AT.tr+'">Trad.</button>'+(o.pronuncia?'<button data-atx="afi" aria-pressed="'+AT.afi+'">AFI</button>':'')+'<button data-atx="rs" aria-pressed="'+AT.rs+'">V</button><button data-atx="esc" aria-pressed="'+AT.esc+'" aria-label="Fondo escuro">Noite</button></div>';
+    '<button data-atx="tr" aria-pressed="'+AT.tr+'">Trad.</button>'+(o.pronuncia?'<button data-atx="afi" aria-pressed="'+AT.afi+'">AFI</button>':'')+(temEm?'<button data-atx="em" aria-pressed="'+(AT.em>0)+'" aria-label="Emoxis">'+(AT.em===2?'😀 só':'😀')+'</button>':'')+'<button data-atx="rs" aria-pressed="'+AT.rs+'">V</button><button data-atx="esc" aria-pressed="'+AT.esc+'" aria-label="Fondo escuro">Noite</button></div>';
   h+='<div class="atTexto" style="--at:'+AT.tam+'">';
   for(var i=0;i<O.length;i++){
     var lo=(O[i]||"").trim(),lt=(T[i]||"").trim(),lp=(P[i]||"").trim(),x=RS[i];
@@ -5387,6 +5404,9 @@ function atPinta(){
     var sp=x&&x.sp&&MM_SP.test(lo)?'<span class="atSp">'+esc(x.sp)+'</span>':'';
     var txt=x?(AT.rs&&x.mia?mmConResp(o,x):esc(x.o)):esc(lo.replace(/\([a-zà-ú][^)]{0,90}\)\s*/g,""));
     if(!txt.trim())continue;
+    var le=temEm&&AT.em?(EM[i]||"").trim():"";
+    if(temEm&&AT.em===2&&!(x&&!x.mia))txt=esc(iniciais(x?x.o:lo));
+    if(le)txt='<span class="atE">'+esc(le)+'</span>'+txt;
     h+='<div class="atV'+(x&&!x.mia?' pe':'')+'">'+sp+'<div class="atO">'+txt+'</div>'+(AT.afi&&lp?'<div class="atP">'+esc(lp.replace(/^[A-ZÁÉÍÓÚ ]{3,}\.\s*/,""))+'</div>':'')+(AT.tr&&lt?'<div class="atT">'+esc(lt.replace(MM_SP,"").replace(/\([a-zà-ú][^)]{0,90}\)\s*/g,""))+'</div>':'')+'</div>';
   }
   if(n>1&&pos<n-1){var sg=obraPorId(AT.lista[pos+1]);h+='<button class="atSeg" data-atx="seg">Seguinte: '+esc(sg?sg.titulo:"")+' ›</button>';}
@@ -5424,7 +5444,7 @@ document.addEventListener("click",function(e){
   if(a==="mais"){AT.fit=false;AT.tam=Math.min(5,Math.round((parseFloat(getComputedStyle(el.querySelector(".atTexto")).getPropertyValue("--at"))||AT.tam)*100+25)/100);}
   if(a==="men"){AT.fit=false;AT.tam=Math.max(1,Math.round((parseFloat(getComputedStyle(el.querySelector(".atTexto")).getPropertyValue("--at"))||AT.tam)*100-25)/100);}
   if(a==="fit")AT.fit=!AT.fit;
-  if(a==="tr")AT.tr=!AT.tr;if(a==="afi")AT.afi=!AT.afi;if(a==="rs")AT.rs=!AT.rs;if(a==="esc")AT.esc=!AT.esc;
+  if(a==="tr")AT.tr=!AT.tr;if(a==="afi")AT.afi=!AT.afi;if(a==="rs")AT.rs=!AT.rs;if(a==="esc")AT.esc=!AT.esc;if(a==="em")AT.em=(AT.em+1)%3;
   atGarda();atPinta();el=document.getElementById("atril");if(el)el.scrollTop=y;atAgocha();
 });
 window.addEventListener("resize",function(){if(AT.id&&AT.fit)atAxusta();});
@@ -5810,6 +5830,7 @@ document.addEventListener("click",function(e){
     case "modo":vista.modo=b.dataset.v;kara.sync=false;break;
     case "seg":vista[b.dataset.n]=b.dataset.v;break;
     case "pron":vista.pron=b.checked;break;
+    case "emxv":vista.emxv=b.checked;break;
     case "edit":vista.edit=true;break;
     case "fin-edit":vista.edit=false;break;
     case "descubrir":
@@ -5952,6 +5973,7 @@ document.addEventListener("input",function(e){
   if(ds.ata){var oa=obraPorId(ds.ata);if(oa){oa.ataOnde=e.target.value;gardar();}return;}
   if(ds.ctx){var oc=actual();if(!oc||!oc.obra)return;var cx=datos.ctx[oc.obra]=datos.ctx[oc.obra]||{};
     if(ds.ctx==="personaxes"){cx.personaxes=cx.personaxes||{};cx.personaxes[ds.per]=e.target.value;}else cx[ds.ctx]=e.target.value;gardar();return;}
+  if(ds.emx!=null){var oe=actual();if(!oe)return;var EE=String(oe.emoxis||"").split("\n"),nl=String(oe.orixinal||"").split("\n").length;while(EE.length<nl)EE.push("");EE[+ds.emx]=e.target.value.trim();oe.emoxis=EE.join("\n").replace(/\s+$/,"");gardar();return;}
   var c=ds.campo,o=actual();if(!c||!o)return;
   if(c==="partituras"){o.partituras=e.target.value.split("\n").map(function(x){return x.trim();}).filter(Boolean);gardar();return;}
   o[c]=e.target.value;if(c==="num"){var nn=NUMS[o.titulo];o.orde=parseFloat(String(o.num).replace(/^[IVX]+\./,""))||(nn?nn[1]:99);}
